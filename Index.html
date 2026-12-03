@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดคิวการผลิต EXTRUSION & สต็อกยางแผ่น-ยางโครง (BERSTORFF & HV-90)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Thai', 'Sarabun', sans-serif;
+            background: radial-gradient(circle at top, #f8fafc 0%, #eef2f7 55%, #e6ecf3 100%);
+            color: #0f172a;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* ตกแต่งตารางสไตล์ Industrial Dashboard ให้คมชัด อ่านง่าย ไม่รก */
+        .dash-table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        .dash-table tbody tr {
+            transition: background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .dash-table tbody tr:hover td {
+            background-color: #eff6ff;
+        }
+        .stock-input {
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .stock-input:focus {
+            outline: none;
+            background-color: #ffffff;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+        .carcass-input:focus {
+            outline: none;
+            background-color: #ffffff;
+            border-color: #34d399;
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
+        }
+        /* สไตล์ลากสลับคิว (Drag & Drop) */
+        .queue-row {
+            transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+        }
+        .queue-row.dragging {
+            opacity: 0.45;
+            background-color: #dbeafe !important;
+            outline: 2px dashed #2563eb;
+        }
+        .queue-row.drag-over td {
+            box-shadow: inset 0 3px 0 0 #2563eb;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            opacity: 0.75;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- แถบแจ้งเตือนมุมขวาล่าง (Toast) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+        <div class="bg-slate-900/95 backdrop-blur-xs text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 border border-slate-700/80 max-w-sm">
+            <span id="toast-icon" class="text-lg">✅</span>
+            <span id="toast-msg" class="text-xs sm:text-sm font-medium leading-snug">บันทึกสำเร็จ</span>
+        </div>
+    </div>
+
+    <!-- Header หลัก -->
+    <header class="bg-slate-900 text-white shadow-xl sticky top-0 z-30 border-b border-slate-800">
+        <div class="max-w-[1780px] mx-auto px-3 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-blue-500 to-indigo-600 p-2.5 rounded-2xl shadow-lg shadow-blue-950/50 shrink-0 ring-1 ring-white/15">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-extrabold tracking-tight flex flex-wrap items-center gap-2">
+                        <span>จัดคิวการผลิต EXTRUSION & สต็อกยางแผ่น-ยางโครง</span>
+                        <span class="text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 px-2.5 py-0.5 rounded-full font-semibold">BERSTORFF + HV-90</span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                        ล็อต 300 ชิ้น | CO 30 น. | พักกลางวัน 11:30–12:30 (60น.) | พักกลางคืน Berstorff 23:30–01:30 (120น.) | HV-90 เดิน 08:00–19:50 น.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ปุ่มแอ็กชันหลัก -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openAddQueueModal()" class="bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-blue-950/30 flex items-center gap-1.5 transition">
+                    <span>➕</span> เพิ่มคิว / สั่งผลิต
+                </button>
+                <button type="button" onclick="openMasterModal()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-md shadow-indigo-950/30 flex items-center gap-1.5 transition">
+                    <span>🗄️</span> ฐานข้อมูล Material
+                </button>
+                <button type="button" onclick="openLineModal()" class="bg-[#06C755] hover:bg-[#05b34c] active:scale-[0.98] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-emerald-950/30 flex items-center gap-1.5 transition">
+                    <span>💬</span> คัดลอกคิวส่ง LINE
+                </button>
+            </div>
+        </div>
+
+        <!-- แถบนำทาง 3 หน้า + สำรอง/นำเข้า/รีเซ็ตข้อมูล -->
+        <div class="bg-slate-800/95 border-t border-slate-700/80">
+            <div class="max-w-[1780px] mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="tab-queue" onclick="switchTab('queue')" class="px-3.5 py-1.5 rounded-xl font-bold bg-blue-600 text-white shadow-sm transition flex items-center gap-1.5">
+                        📋 ตารางคิวผลิต EXTRUSION
+                    </button>
+                    <button type="button" id="tab-stock" onclick="switchTab('stock')" class="px-3.5 py-1.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-700/80 transition flex items-center gap-1.5">
+                        📦 สต็อกยางแผ่น & ยางโครง
+                        <span id="stock-size-badge" class="bg-amber-400/20 text-amber-200 border border-amber-300/30 px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums">0 ขนาด</span>
+                    </button>
+                    <button type="button" id="tab-logs" onclick="switchTab('logs')" class="px-3.5 py-1.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-700/80 transition flex items-center gap-1.5">
+                        📊 ประวัติบันทึกผลิตรายวัน
+                        <span id="log-badge" class="bg-slate-600 text-white px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums">0</span>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-slate-300">
+                    <button type="button" onclick="exportJsonFile()" class="bg-slate-700/90 hover:bg-slate-600 text-white px-2.5 py-1.5 rounded-xl transition font-medium">💾 สำรองไฟล์</button>
+                    <label class="bg-slate-700/90 hover:bg-slate-600 text-white px-2.5 py-1.5 rounded-xl cursor-pointer transition font-medium">
+                        📂 นำเข้าไฟล์
+                        <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importJsonFile(event)">
+                    </label>
+                    <button type="button" onclick="openResetModal()" class="bg-slate-700/90 hover:bg-rose-950 text-rose-200 px-2.5 py-1.5 rounded-xl transition font-medium">🔄 รีเซ็ตตัวอย่าง</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- พื้นที่เนื้อหาหลัก -->
+    <main class="flex-1 max-w-[1780px] w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+
+        <!-- ================= หน้า 1: ตารางคิวผลิต EXTRUSION ================= -->
+        <div id="view-queue" class="space-y-5">
+
+            <!-- แถบสถานะป้องกันไลน์หยุด & คำแนะนำ -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200/90 px-3 py-1.5 rounded-full font-bold">
+                        🔴 เสี่ยงหยุดรอ: Buffer &le; 30 น. หรือยางโครงหมดก่อนเสร็จ
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200/90 px-3 py-1.5 rounded-full font-bold">
+                        🟡 เฝ้าระวัง: Buffer &le; 90 น.
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200/90 px-3 py-1.5 rounded-full font-bold">
+                        🟢 ทันส่ง: Buffer &gt; 90 น.
+                    </span>
+                </div>
+                <div class="text-xs text-slate-600 flex flex-wrap items-center gap-2">
+                    <span>💡 จัดคิวเองได้อิสระ • สต็อกยางโครงเชื่อมตรงจากหน้า</span>
+                    <button type="button" onclick="switchTab('stock')" class="text-blue-700 font-bold underline decoration-blue-300 underline-offset-2 hover:text-blue-900">📦 สต็อกยางแผ่น & ยางโครง</button>
+                </div>
+            </div>
+
+            <!-- กริด 2 เครื่องจักร -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+
+                <!-- ==================== เครื่อง 1: BERSTORFF ==================== -->
+                <section class="bg-white rounded-2xl shadow-md border border-slate-200/90 overflow-hidden">
+                    <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white p-4 sm:p-5">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="bg-blue-500/90 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full tracking-wide">MACHINE 1</span>
+                                    <h2 class="text-lg font-extrabold tracking-tight">เครื่อง BERSTORFF</h2>
+                                </div>
+                                <p class="text-xs text-blue-200 mt-1.5">
+                                    ⏱️ <strong>40 วิ/ชิ้น</strong> (300 ชิ้น = 200 น. + CO 30 น. = <strong>230 น./รอบ</strong>) • เดินต่อเนื่อง <strong>24 ชม.</strong>
+                                </p>
+                                <p class="text-[11px] text-slate-300 mt-0.5">
+                                    ☀️ กะกลางวัน 08:00–19:50 (พัก 11:30–12:30) | 🌙 กะกลางคืน 19:50–08:10 (พัก 23:30–01:30)
+                                </p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-xs border border-white/15 px-3.5 py-2 rounded-2xl text-right">
+                                <div class="text-[11px] text-blue-200 font-medium">ค้างผลิตรวม</div>
+                                <div id="rem-summary-berstorff" class="text-sm font-extrabold tabular-nums mt-0.5">0 ชิ้น (0 รอบ)</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3.5 pt-3.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <label for="start-berstorff" class="text-blue-200 font-semibold">เริ่มผลิตคิว 1:</label>
+                                <input type="time" id="start-berstorff" onchange="updateConfig('berstorff')" class="bg-slate-800/90 border border-slate-600 text-white rounded-xl px-2.5 py-1 font-bold tabular-nums">
+                                <button type="button" onclick="setPresetTime('berstorff', '08:00')" class="bg-slate-700/90 hover:bg-slate-600 text-white px-2.5 py-1 rounded-xl transition font-medium">08:00 น.</button>
+                                <button type="button" onclick="setCurrentTime('berstorff')" class="bg-blue-600/90 hover:bg-blue-500 text-white px-2.5 py-1 rounded-xl transition font-medium">ใช้เวลาปัจจุบัน</button>
+                                <label class="flex items-center gap-1.5 cursor-pointer bg-white/10 px-2.5 py-1 rounded-xl hover:bg-white/15 transition">
+                                    <input type="checkbox" id="running-berstorff" onchange="updateConfig('berstorff')" class="rounded text-blue-500">
+                                    <span>คิว 1 กำลังรัน (ไม่คิด CO)</span>
+                                </label>
+                            </div>
+                            <button type="button" onclick="sortByCarcassUrgency('berstorff')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1.5 rounded-xl shadow-xs transition" title="เรียงลำดับจากยางโครงที่จะหมดก่อน">
+                                📉 เรียงตามสต็อกยางโครงหมดก่อน
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="dash-table w-full text-left">
+                            <thead>
+                                <tr class="bg-slate-100/95 text-slate-600 text-[11px] uppercase tracking-wider sticky top-0 z-10">
+                                    <th class="py-3 px-2.5 text-center w-12 border-b border-slate-200 font-bold">คิว</th>
+                                    <th class="py-3 px-3 min-w-[165px] border-b border-slate-200 font-bold">Material / Description / ยอด</th>
+                                    <th class="py-3 px-2.5 text-center w-24 border-b border-slate-200 font-bold bg-emerald-50/50 text-emerald-900">สต็อกยางโครง<br><span class="text-[10px] font-normal text-emerald-700/80">(ชิ้น)</span></th>
+                                    <th class="py-3 px-2.5 text-center w-24 border-b border-slate-200 font-bold">Cycle ปลายทาง<br><span class="text-[10px] font-normal text-slate-400">(นาที/ชิ้น)</span></th>
+                                    <th class="py-3 px-3 min-w-[205px] border-b border-slate-200 font-bold">เริ่ม - เสร็จ & สถานะยางโครง</th>
+                                    <th class="py-3 px-3 text-right min-w-[130px] border-b border-slate-200 font-bold">จัดการคิว</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-berstorff" class="divide-y divide-slate-200/80 text-sm"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ==================== เครื่อง 2: HV-90 ==================== -->
+                <section class="bg-white rounded-2xl shadow-md border border-slate-200/90 overflow-hidden">
+                    <div class="bg-gradient-to-r from-slate-900 via-teal-950 to-emerald-950 text-white p-4 sm:p-5">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="bg-emerald-400 text-slate-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full tracking-wide">MACHINE 2</span>
+                                    <h2 class="text-lg font-extrabold tracking-tight">เครื่อง HV-90</h2>
+                                </div>
+                                <p class="text-xs text-emerald-200 mt-1.5">
+                                    ⏱️ <strong>30 วิ/ชิ้น</strong> (300 ชิ้น = 150 น. + CO 30 น. = <strong>180 น./รอบ</strong>) • เดิน <strong>08:00–19:50 น.</strong>
+                                </p>
+                                <p class="text-[11px] text-slate-300 mt-0.5">
+                                    ☀️ พักกลางวัน 11:30–12:30 (60น.) | 🛑 หลัง 19:50 น. หยุดพักและเริ่มต่อ 08:00 น. วันถัดไป
+                                </p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-xs border border-white/15 px-3.5 py-2 rounded-2xl text-right">
+                                <div class="text-[11px] text-emerald-200 font-medium">ค้างผลิตรวม</div>
+                                <div id="rem-summary-hv90" class="text-sm font-extrabold tabular-nums mt-0.5">0 ชิ้น (0 รอบ)</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3.5 pt-3.5 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <label for="start-hv90" class="text-emerald-200 font-semibold">เริ่มผลิตคิว 1:</label>
+                                <input type="time" id="start-hv90" onchange="updateConfig('hv90')" class="bg-slate-800/90 border border-slate-600 text-white rounded-xl px-2.5 py-1 font-bold tabular-nums">
+                                <button type="button" onclick="setPresetTime('hv90', '08:00')" class="bg-slate-700/90 hover:bg-slate-600 text-white px-2.5 py-1 rounded-xl transition font-medium">08:00 น.</button>
+                                <button type="button" onclick="setCurrentTime('hv90')" class="bg-emerald-600/90 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-xl transition font-medium">ใช้เวลาปัจจุบัน</button>
+                                <label class="flex items-center gap-1.5 cursor-pointer bg-white/10 px-2.5 py-1 rounded-xl hover:bg-white/15 transition">
+                                    <input type="checkbox" id="running-hv90" onchange="updateConfig('hv90')" class="rounded text-emerald-500">
+                                    <span>คิว 1 กำลังรัน (ไม่คิด CO)</span>
+                                </label>
+                            </div>
+                            <button type="button" onclick="sortByCarcassUrgency('hv90')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-3 py-1.5 rounded-xl shadow-xs transition" title="เรียงลำดับจากยางโครงที่จะหมดก่อน">
+                                📉 เรียงตามสต็อกยางโครงหมดก่อน
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="dash-table w-full text-left">
+                            <thead>
+                                <tr class="bg-slate-100/95 text-slate-600 text-[11px] uppercase tracking-wider sticky top-0 z-10">
+                                    <th class="py-3 px-2.5 text-center w-12 border-b border-slate-200 font-bold">คิว</th>
+                                    <th class="py-3 px-3 min-w-[165px] border-b border-slate-200 font-bold">Material / Description / ยอด</th>
+                                    <th class="py-3 px-2.5 text-center w-24 border-b border-slate-200 font-bold bg-emerald-50/50 text-emerald-900">สต็อกยางโครง<br><span class="text-[10px] font-normal text-emerald-700/80">(ชิ้น)</span></th>
+                                    <th class="py-3 px-2.5 text-center w-24 border-b border-slate-200 font-bold">Cycle ปลายทาง<br><span class="text-[10px] font-normal text-slate-400">(นาที/ชิ้น)</span></th>
+                                    <th class="py-3 px-3 min-w-[205px] border-b border-slate-200 font-bold">เริ่ม - เสร็จ & สถานะยางโครง</th>
+                                    <th class="py-3 px-3 text-right min-w-[130px] border-b border-slate-200 font-bold">จัดการคิว</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-hv90" class="divide-y divide-slate-200/80 text-sm"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- รายการที่ผลิตครบออเดอร์แล้ว -->
+            <div id="completed-box" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 hidden">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                        <span>🎉 ผลิตครบยอดออเดอร์แล้ว</span>
+                        <span id="completed-badge" class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-0.5 rounded-full font-bold tabular-nums">0</span>
+                    </h3>
+                </div>
+                <div id="completed-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            </div>
+        </div>
+
+        <!-- ================= หน้า 2: สต็อกยางแผ่น & ยางโครง (1 ขนาด/Description = 1 แถว) ================= -->
+        <div id="view-stock" class="hidden space-y-5">
+
+            <!-- แถบ KPI สรุปยอดรวมทั้งหมด -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-blue-200/70 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-sky-400"></div>
+                    <div class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
+                        <span>📄</span>
+                        <span>สต็อกยางแผ่นรวมทั้งหมด</span>
+                    </div>
+                    <div id="kpi-sheet-total" class="text-2xl font-extrabold text-blue-950 mt-1.5 tabular-nums">0 ชิ้น</div>
+                    <div class="text-[11px] text-slate-500 mt-1">ยางแผ่นคงเหลือ + บวกเพิ่มแผ่น ในแต่ละขนาด</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-200/70 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+                    <div class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                        <span>🛞</span>
+                        <span>สต็อกยางโครงรวมทั้งหมด</span>
+                    </div>
+                    <div id="kpi-carcass-total" class="text-2xl font-extrabold text-emerald-950 mt-1.5 tabular-nums">0 ชิ้น</div>
+                    <div class="text-[11px] text-slate-500 mt-1">สต็อกยางโครงเชื่อมคำนวณจุดหมดในคิว Extrusion</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-indigo-200/70 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 to-violet-400"></div>
+                    <div class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+                        <span>📐</span>
+                        <span>รวมยางแผ่น + ยางโครง</span>
+                    </div>
+                    <div id="kpi-both-total" class="text-2xl font-extrabold text-indigo-950 mt-1.5 tabular-nums">0 ชิ้น</div>
+                    <div id="kpi-size-count" class="text-[11px] text-slate-500 mt-1">0 ขนาด / Description (แถวเดียวต่อขนาด)</div>
+                </div>
+
+                <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-4 sm:p-5 shadow-md flex flex-col justify-between">
+                    <div>
+                        <div class="text-xs font-bold text-indigo-200 flex items-center gap-1.5">
+                            <span>⚡</span>
+                            <span>เพิ่มหรือบวกเพิ่มสต็อกยางแผ่น</span>
+                        </div>
+                        <div class="text-[11px] text-slate-300 mt-1">คีย์เลข Material ➔ เด้ง Description & คิดบวกเพิ่มให้</div>
+                    </div>
+                    <button type="button" onclick="openAddStockModal()" class="mt-3 bg-indigo-500 hover:bg-indigo-400 active:scale-[0.98] text-white text-xs font-bold py-2.5 px-3.5 rounded-xl shadow-sm transition text-center">
+                        ➕ เพิ่ม / บวกเพิ่มสต็อกยางแผ่น
+                    </button>
+                </div>
+            </div>
+
+            <!-- ตารางหลักที่ปรับโฉมใหม่: 1 ขนาด/Description = 1 แถว ไม่แยกแถวซ้ำ -->
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200/90 overflow-hidden">
+                <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/80">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-base sm:text-lg font-extrabold tracking-tight">📦 ตารางสต็อกยางแผ่น & ยางโครง</h2>
+                            <span class="text-[11px] bg-white/10 text-slate-200 border border-white/15 px-2.5 py-0.5 rounded-full font-semibold">1 ขนาด = 1 แถว</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-1">
+                            กรอกหรือแก้ตัวเลขในคอลัมน์ย่อย <strong>ยางแผ่นคงเหลือ / บวกเพิ่มแผ่น ➔ รวมยางแผ่น</strong> และ <strong>สต็อกยางโครง</strong> ได้โดยตรง หรือกด <strong>+ บวกเพิ่มแผ่น</strong> เพื่อคิดบวกเข้ากับยอดเดิม
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                        <div class="relative flex-1 sm:w-72">
+                            <input type="text" id="stock-search" oninput="renderConsolidatedStockTable()" placeholder="🔍 ค้นหาเลข Material หรือ Description..."
+                                class="w-full bg-slate-800/90 border border-slate-600/90 text-white placeholder-slate-400 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition">
+                        </div>
+                        <button type="button" onclick="openAddStockModal()" class="bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 text-xs font-extrabold px-4 py-2 rounded-xl shadow-xs transition shrink-0">
+                            + บวกเพิ่มแผ่น
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="dash-table w-full text-left text-xs sm:text-sm">
+                        <thead>
+                            <!-- แถวหัวกลุ่มหลัก: โทน Slate สุภาพ กลมกลืน ไม่ตัดสีหนักเกินไป -->
+                            <tr class="bg-slate-800 text-slate-100 text-[11px] uppercase tracking-wider">
+                                <th rowspan="2" class="py-3 px-4 border-b border-r border-slate-700/80 min-w-[118px] font-bold">เลข MATERIAL</th>
+                                <th rowspan="2" class="py-3 px-4 border-b border-r border-slate-700/80 min-w-[190px] font-bold">DESCRIPTION / ขนาด</th>
+                                <th colspan="3" class="py-2 px-3 text-center bg-slate-700/95 text-sky-100 border-b border-r border-slate-600/80 font-extrabold tracking-wide">
+                                    📄 ยางแผ่น (SHEET STOCK)
+                                </th>
+                                <th rowspan="2" class="py-3 px-3.5 text-center bg-slate-700/95 text-emerald-100 border-b border-r border-slate-600/80 min-w-[136px] font-extrabold">
+                                    🛞 สต็อกยางโครง<br><span class="text-[10px] font-normal text-slate-300">(ชิ้น)</span>
+                                </th>
+                                <th rowspan="2" class="py-3 px-4 text-right bg-slate-800 text-slate-100 border-b border-r border-slate-700/80 min-w-[130px] font-bold">รวมทั้งหมด<br><span class="text-[10px] font-normal text-slate-300">(แผ่น + โครง)</span></th>
+                                <th rowspan="2" class="py-3 px-3.5 text-center bg-slate-800 text-slate-100 border-b border-slate-700/80 min-w-[145px] font-bold">จัดการ</th>
+                            </tr>
+                            <!-- แถวคอลัมน์ย่อยของยางแผ่น: โทนซอฟต์สบายตา -->
+                            <tr class="text-[11px] sticky top-0 z-10 shadow-2xs">
+                                <th class="py-2.5 px-2.5 text-center bg-slate-100 text-slate-800 font-bold border-b border-r border-slate-200 w-28">ยางแผ่นคงเหลือ<br><span class="text-[10px] font-semibold text-slate-500">(ชิ้น)</span></th>
+                                <th class="py-2.5 px-2.5 text-center bg-slate-100 text-slate-800 font-bold border-b border-r border-slate-200 w-28">บวกเพิ่มแผ่น<br><span class="text-[10px] font-semibold text-slate-500">(ชิ้น)</span></th>
+                                <th class="py-2.5 px-3 text-right bg-sky-50/90 text-slate-900 font-extrabold border-b border-r border-slate-200 w-28">รวมยางแผ่น<br><span class="text-[10px] font-semibold text-sky-700">(ชิ้น)</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-consolidated-stock" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= หน้า 3: ประวัติบันทึกผลิตรายวัน ================= -->
+        <div id="view-logs" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200/90 overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-800">📊 ประวัติบันทึกผลิตรายวัน (Daily Production Log)</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">แสดงประวัติการบันทึกยอดผลิตเสร็จและยอดสะสมแยกตามวันและเครื่องจักร</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="log-filter" onchange="renderLogs()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold bg-white text-slate-700 shadow-2xs">
+                            <option value="ALL">ทุกเครื่องจักร</option>
+                            <option value="berstorff">BERSTORFF</option>
+                            <option value="hv90">HV-90</option>
+                        </select>
+                        <button type="button" onclick="clearAllLogs()" class="text-xs text-rose-600 hover:bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl font-bold transition">
+                            🗑️ ล้างประวัติ
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-5 space-y-5">
+                    <div id="daily-summary-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+                    <div class="overflow-x-auto border border-slate-200/90 rounded-2xl">
+                        <table class="dash-table w-full text-left text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 text-[11px] uppercase tracking-wider">
+                                    <th class="py-3 px-4 border-b border-slate-200 font-bold">วัน / เวลา</th>
+                                    <th class="py-3 px-4 border-b border-slate-200 font-bold">เครื่อง</th>
+                                    <th class="py-3 px-4 border-b border-slate-200 font-bold">Material & Description</th>
+                                    <th class="py-3 px-4 border-b border-slate-200 font-bold text-right">ยอดผลิต</th>
+                                    <th class="py-3 px-4 border-b border-slate-200 font-bold">หมายเหตุ</th>
+                                    <th class="py-3 px-4 border-b border-slate-200 font-bold text-center">ลบ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-logs" class="divide-y divide-slate-200/80"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ================= MODAL 1: เพิ่มคิว / สั่งผลิต ================= -->
+    <div id="queue-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <h3 id="queue-modal-title" class="font-bold text-base">➕ เพิ่มคิวการผลิตใหม่</h3>
+                <button type="button" onclick="closeQueueModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <form id="queue-form" onsubmit="submitQueueForm(event)" class="p-5 space-y-4 text-sm">
+                <input type="hidden" id="q-edit-id">
+
+                <div>
+                    <label for="q-material" class="block font-bold text-slate-700 mb-1">
+                        เลข Material (พิมพ์ค้นหาหรือเลือกจากฐานข้อมูล) <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="q-material" list="material-datalist" required autocomplete="off"
+                        placeholder="เช่น 100010, 100146, 100164..."
+                        oninput="onMaterialInputChange('q')"
+                        class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 font-bold text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <datalist id="material-datalist"></datalist>
+
+                    <div id="q-desc-preview" class="mt-2 p-3 rounded-xl border border-blue-200 bg-blue-50/80 flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-[11px] text-blue-700 font-semibold">Description รายการที่จับคู่:</div>
+                            <div id="q-desc-text" class="text-sm font-bold text-slate-900 mt-0.5">กรุณาพิมพ์หรือเลือกเลข Material</div>
+                        </div>
+                        <span id="q-master-badge" class="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-slate-200 text-slate-700 shrink-0">-</span>
+                    </div>
+                </div>
+
+                <div id="q-custom-desc-wrap" class="hidden">
+                    <label for="q-custom-desc" class="block font-semibold text-slate-700 mb-1">ระบุ Description ของรหัสใหม่นี้ <span class="text-rose-500">*</span></label>
+                    <input type="text" id="q-custom-desc" placeholder="เช่น 2.75-17_M912" class="w-full border border-amber-300 bg-amber-50/40 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="q-machine" class="block font-semibold text-slate-700 mb-1">เครื่องจักร <span class="text-rose-500">*</span></label>
+                        <select id="q-machine" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="berstorff">BERSTORFF (40 วิ/ชิ้น | 24 ชม.)</option>
+                            <option value="hv90">HV-90 (30 วิ/ชิ้น | 08:00–19:50)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="q-curing" class="block font-semibold text-slate-700 mb-1">Cycle Time ปลายทาง (นาที/ชิ้น)</label>
+                        <input type="number" id="q-curing" required min="0.5" step="0.05" value="8" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="q-order" class="block font-semibold text-slate-700 mb-1">ยอดสั่งผลิต (ชิ้น)</label>
+                        <input type="number" id="q-order" required min="1" step="1" value="900" class="w-full border border-slate-300 rounded-xl px-3 py-2 tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label for="q-produced" class="block font-semibold text-slate-700 mb-1">ผลิตไปแล้ว (ชิ้น)</label>
+                        <input type="number" id="q-produced" required min="0" step="1" value="0" class="w-full border border-slate-300 rounded-xl px-3 py-2 tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeQueueModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm">💾 บันทึกลงคิว</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 2: เพิ่ม / คิดบวกเพิ่มสต็อกยางแผ่น ================= -->
+    <div id="stock-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+            <div class="bg-indigo-950 text-white px-5 py-4 flex items-center justify-between">
+                <h3 id="stock-modal-title" class="font-bold text-base">📦 เพิ่ม / คิดบวกเพิ่มสต็อกยางแผ่น</h3>
+                <button type="button" onclick="closeStockModal()" class="text-indigo-200 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <form onsubmit="submitStockForm(event)" class="p-5 space-y-4 text-sm">
+                <div>
+                    <label for="s-material" class="block font-bold text-slate-700 mb-1">เลข Material <span class="text-rose-500">*</span></label>
+                    <input type="text" id="s-material" list="material-datalist" required autocomplete="off"
+                        placeholder="พิมพ์หรือเลือกเลข Material..."
+                        oninput="onMaterialInputChange('s')"
+                        class="w-full border border-slate-300 rounded-xl px-3.5 py-2 font-bold text-blue-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label for="s-desc" class="block font-bold text-slate-700 mb-1">Description / ขนาด <span class="text-rose-500">*</span></label>
+                    <input type="text" id="s-desc" required oninput="refreshStockExistingHint()"
+                        placeholder="เด้งอัตโนมัติเมื่อเลือกเลข Material หรือพิมพ์เอง"
+                        class="w-full border border-slate-300 rounded-xl px-3.5 py-2 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div id="s-existing-box" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+                    <div class="font-bold">💡 พบขนาดนี้ในตารางแล้ว — ยอดที่กรอกจะ "คิดบวกเพิ่มแผ่น" ในแถวเดิมทันที:</div>
+                    <div id="s-existing-detail" class="mt-1 tabular-nums"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="s-add-sheet" class="block font-bold text-blue-900 mb-1">บวกเพิ่มแผ่น (ชิ้น)</label>
+                        <input type="number" id="s-add-sheet" required min="0" step="1" value="0" class="w-full border border-blue-300 rounded-xl px-3.5 py-2 font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label for="s-carcass" class="block font-bold text-emerald-900 mb-1">สต็อกยางโครง (ชิ้น)</label>
+                        <input type="number" id="s-carcass" required min="0" step="1" value="0" class="w-full border border-emerald-300 rounded-xl px-3.5 py-2 font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeStockModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 font-medium">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">➕ ยืนยันบันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 3: จัดการฐานข้อมูล Material ================= -->
+    <div id="master-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col max-h-[90vh] border border-slate-200">
+            <div class="bg-indigo-950 text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base">🗄️ ฐานข้อมูล Material (Master Database)</h3>
+                    <p class="text-xs text-indigo-200">ผูกเลข Material กับ Description และ Cycle Time ปลายทาง (นาที/ชิ้น) เพื่อใช้คีย์สั่งผลิตได้รวดเร็ว</p>
+                </div>
+                <button type="button" onclick="closeMasterModal()" class="text-indigo-200 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-5 flex-1 text-sm">
+                <form onsubmit="saveSingleMaster(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div class="sm:col-span-3">
+                        <label for="m-code" class="block text-xs font-bold text-slate-700 mb-1">เลข Material</label>
+                        <input type="text" id="m-code" required placeholder="เช่น 100025" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold bg-white">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label for="m-desc" class="block text-xs font-bold text-slate-700 mb-1">Description (ขนาด/รุ่น)</label>
+                        <input type="text" id="m-desc" required placeholder="เช่น 2.75-17_GR1-F" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="m-curing" class="block text-xs font-bold text-slate-700 mb-1">Curing (น./ชิ้น)</label>
+                        <input type="number" id="m-curing" required min="0.5" step="0.05" value="8" class="w-full border border-slate-300 rounded-xl px-3 py-2 tabular-nums bg-white">
+                    </div>
+                    <div class="sm:col-span-3 flex gap-1.5">
+                        <select id="m-machine" class="border border-slate-300 rounded-xl px-2 py-2 text-xs font-semibold bg-white flex-1">
+                            <option value="berstorff">BERSTORFF</option>
+                            <option value="hv90">HV-90</option>
+                        </select>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-2 rounded-xl text-xs shrink-0">+ บันทึก</button>
+                    </div>
+                </form>
+
+                <details class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5">
+                    <summary class="cursor-pointer font-bold text-amber-900 text-xs sm:text-sm select-none">
+                        📥 วางข้อมูลจำนวนมากจาก Excel / Google Sheets (คอลัมน์: Material [Tab/,] Description [Tab/,] Cycle Time นาที)
+                    </summary>
+                    <div class="mt-3 space-y-2">
+                        <textarea id="bulk-master-text" rows="4" placeholder="100010&#9;3.00-16_GR1-R&#9;9&#10;100012&#9;3.50-16_ENDURO-X&#9;15" class="w-full border border-amber-300 rounded-xl p-2.5 text-xs font-mono bg-white"></textarea>
+                        <button type="button" onclick="importBulkMaster()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-xl">
+                            นำเข้ารายการที่วางลงฐานข้อมูล
+                        </button>
+                    </div>
+                </details>
+
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <span class="font-bold text-slate-700 text-xs sm:text-sm">รายการในฐานข้อมูล (<span id="master-count-label" class="tabular-nums">0</span> รายการ)</span>
+                        <input type="text" id="master-search" oninput="renderMasterTable()" placeholder="🔍 ค้นหาเลข Material หรือ Description..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-full sm:w-64">
+                    </div>
+                    <div class="overflow-x-auto border border-slate-200 rounded-2xl max-h-64">
+                        <table class="dash-table w-full text-left text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 text-[11px] uppercase sticky top-0 z-10">
+                                    <th class="py-2.5 px-3.5 border-b border-slate-200 font-bold">เลข Material</th>
+                                    <th class="py-2.5 px-3.5 border-b border-slate-200 font-bold">Description</th>
+                                    <th class="py-2.5 px-3 border-b border-slate-200 font-bold text-center">Cycle ปลายทาง</th>
+                                    <th class="py-2.5 px-3 border-b border-slate-200 font-bold text-center">เครื่องเริ่มต้น</th>
+                                    <th class="py-2.5 px-3.5 border-b border-slate-200 font-bold text-right">ใช้สั่งผลิต / ลบ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-master" class="divide-y divide-slate-200/80"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end">
+                <button type="button" onclick="closeMasterModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 4: บันทึกยอดผลิตเสร็จ ================= -->
+    <div id="log-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+            <div class="bg-emerald-700 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base">✅ บันทึกยอดผลิตเสร็จ</h3>
+                <button type="button" onclick="closeLogModal()" class="text-emerald-200 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <form onsubmit="submitProductionLog(event)" class="p-5 space-y-4 text-sm">
+                <input type="hidden" id="log-q-id">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div id="log-item-title" class="font-bold text-slate-900">-</div>
+                    <div id="log-item-sub" class="text-xs text-slate-600 mt-1">-</div>
+                </div>
+                <div>
+                    <label for="log-qty" class="block font-bold text-slate-700 mb-1">จำนวนที่ผลิตเสร็จ (ชิ้น)</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="log-qty" required min="1" step="1" value="300" class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2 font-bold tabular-nums">
+                        <button type="button" onclick="document.getElementById('log-qty').value=300" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">300</button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-blue-50 p-3 rounded-xl border border-blue-100">
+                    <input type="checkbox" id="log-add-sheet" checked class="rounded text-blue-600 w-4 h-4">
+                    <label for="log-add-sheet" class="text-xs text-blue-950 font-medium cursor-pointer">
+                        คิดบวกยอดผลิตเข้า <strong>"บวกเพิ่มแผ่น"</strong> ของขนาดนี้ให้อัตโนมัติ
+                    </label>
+                </div>
+                <div>
+                    <label for="log-note" class="block font-semibold text-slate-700 mb-1">หมายเหตุ (ถ้ามี)</label>
+                    <input type="text" id="log-note" placeholder="เช่น ผลิตเสร็จส่งต่อเรียบร้อย" class="w-full border border-slate-300 rounded-xl px-3.5 py-2">
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeLogModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 font-medium">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">✅ ยืนยันบันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 5: คัดลอกคิวส่งกลุ่ม LINE (ไม่มีเรื่องเวลาในข้อความ) ================= -->
+    <div id="line-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh] border border-slate-200">
+            <div class="bg-[#06C755] text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base">💬 ข้อความสรุปคิวส่งกลุ่ม LINE (แยก BERSTORFF & HV-90)</h3>
+                <button type="button" onclick="closeLineModal()" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-3 flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                    <span>ข้อความส่ง LINE เน้นคิว ยอดผลิต สต็อกยางแผ่นรวม/สต็อกยางโครง และสถานะ (ไม่ใส่เวลา):</span>
+                    <div class="flex items-center gap-3">
+                        <label class="flex items-center gap-1 cursor-pointer">
+                            <input type="checkbox" id="line-opt-berstorff" checked onchange="buildLineMessage()" class="rounded text-blue-600">
+                            <span>BERSTORFF</span>
+                        </label>
+                        <label class="flex items-center gap-1 cursor-pointer">
+                            <input type="checkbox" id="line-opt-hv90" checked onchange="buildLineMessage()" class="rounded text-emerald-600">
+                            <span>HV-90</span>
+                        </label>
+                    </div>
+                </div>
+                <textarea id="line-textarea" rows="16" class="w-full border border-slate-300 rounded-xl p-3.5 text-xs sm:text-sm font-mono bg-slate-50 text-slate-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#06C755]"></textarea>
+            </div>
+            <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex items-center justify-between">
+                <button type="button" onclick="closeLineModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-xs sm:text-sm font-medium">ปิด</button>
+                <button type="button" onclick="copyLineText()" class="bg-[#06C755] hover:bg-[#05b34c] active:scale-95 text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-md transition">
+                    📋 คัดลอกข้อความส่ง LINE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 6: ยืนยันรีเซ็ตข้อมูล ================= -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4 border border-slate-200">
+            <h3 class="font-bold text-base text-slate-900">🔄 รีเซ็ตกลับเป็นข้อมูลตัวอย่าง?</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                ข้อมูลคิว สต็อกยางแผ่น/ยางโครง ประวัติบันทึก และฐานข้อมูล Material จะถูกแทนที่ด้วยข้อมูลตัวอย่างตั้งต้นครับ
+            </p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600">ยกเลิก</button>
+                <button type="button" onclick="resetToSample()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">ยืนยันรีเซ็ต</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // 1. ค่าคงที่และข้อมูลเริ่มต้น (localStorage key: extrusion_stock_planner_v2026_12_06)
+        // =====================================================================
+        const STORAGE_KEY = 'extrusion_stock_planner_v2026_12_06';
+        const BATCH_QTY = 300;
+        const CO_MINUTES = 30;
+
+        const SAMPLE_STATE = {
+            config: {
+                berstorff: { startTime: '08:00', firstRunning: true },
+                hv90: { startTime: '08:00', firstRunning: true }
+            },
+            masterMaterials: [
+                { material: '100010', description: '3.00-16_GR1-R', curingMin: 9, defaultMachine: 'berstorff' },
+                { material: '100012', description: '3.50-16_ENDURO-X', curingMin: 15, defaultMachine: 'berstorff' },
+                { material: '100014', description: '2.00-17_M912', curingMin: 7, defaultMachine: 'hv90' },
+                { material: '100015', description: '2.25-17_GR1-F', curingMin: 7, defaultMachine: 'hv90' },
+                { material: '100017', description: '2.25-17_N77-F', curingMin: 7, defaultMachine: 'hv90' },
+                { material: '100018', description: '2.25-17_M912', curingMin: 7, defaultMachine: 'hv90' },
+                { material: '100164', description: '2.75-17 A928', curingMin: 8, defaultMachine: 'hv90' },
+                { material: '100306', description: '80/100-17 XM1', curingMin: 9, defaultMachine: 'berstorff' },
+                { material: '100051', description: '2.75-17 GT', curingMin: 8, defaultMachine: 'hv90' },
+                { material: '100127', description: '70/100-17 XM1', curingMin: 8, defaultMachine: 'hv90' },
+                { material: '100146', description: '90/90-14 A 901', curingMin: 12, defaultMachine: 'berstorff' },
+                { material: '100260', description: '110/70-12 A168 T/L', curingMin: 13, defaultMachine: 'berstorff' },
+                { material: '100304', description: '100/80-14 A-S41 T/L', curingMin: 12, defaultMachine: 'berstorff' },
+                { material: '100248', description: '80/90-17 A958', curingMin: 9, defaultMachine: 'berstorff' },
+                { material: '100076', description: '2.50-17 ENDURO-X', curingMin: 12, defaultMachine: 'hv90' },
+                { material: '100032', description: '2.50-17 ABC', curingMin: 7, defaultMachine: 'hv90' },
+                { material: '100065', description: '60/100-17 A921F', curingMin: 7, defaultMachine: 'hv90' },
+                { material: '100247', description: '70/90-17 A958', curingMin: 8, defaultMachine: 'hv90' },
+                { material: '100145', description: '80/90-14 A 901', curingMin: 9, defaultMachine: 'berstorff' },
+                { material: '100119', description: '4.00-8 MINI-A', curingMin: 13, defaultMachine: 'berstorff' }
+            ],
+            // 1 ขนาด/Description = 1 แถว ไม่แยกแถวซ้ำ; ยางโครงมีเฉพาะสต็อกยางโครงเดียว (carcassStock)
+            stockRows: [
+                { id: 'sr_1', material: '100010', description: '3.00-16_GR1-R', sheetRemain: 120, sheetAdd: 80, carcassStock: 30 },
+                { id: 'sr_2', material: '100146', description: '90/90-14 A 901', sheetRemain: 150, sheetAdd: 0, carcassStock: 35 },
+                { id: 'sr_3', material: '100014', description: '2.00-17_M912', sheetRemain: 90, sheetAdd: 0, carcassStock: 16 },
+                { id: 'sr_4', material: '100164', description: '2.75-17 A928', sheetRemain: 110, sheetAdd: 40, carcassStock: 24 },
+                { id: 'sr_5', material: '100306', description: '80/100-17 XM1', sheetRemain: 75, sheetAdd: 0, carcassStock: 35 },
+                { id: 'sr_6', material: '100032', description: '2.50-17 ABC', sheetRemain: 100, sheetAdd: 20, carcassStock: 40 },
+                { id: 'sr_7', material: '100248', description: '80/90-17 A958', sheetRemain: 140, sheetAdd: 0, carcassStock: 30 }
+            ],
+            queueItems: [
+                { id: 'q_b1', material: '100010', description: '3.00-16_GR1-R', machine: 'berstorff', orderQty: 1500, producedQty: 600, curingMin: 9 },
+                { id: 'q_b2', material: '100146', description: '90/90-14 A 901', machine: 'berstorff', orderQty: 1350, producedQty: 300, curingMin: 12 },
+                { id: 'q_b3', material: '100306', description: '80/100-17 XM1', machine: 'berstorff', orderQty: 900, producedQty: 0, curingMin: 9 },
+                { id: 'q_b4', material: '100248', description: '80/90-17 A958', machine: 'berstorff', orderQty: 1200, producedQty: 0, curingMin: 9 },
+                { id: 'q_h1', material: '100014', description: '2.00-17_M912', machine: 'hv90', orderQty: 1200, producedQty: 300, curingMin: 7 },
+                { id: 'q_h2', material: '100164', description: '2.75-17 A928', machine: 'hv90', orderQty: 900, producedQty: 0, curingMin: 8 },
+                { id: 'q_h3', material: '100032', description: '2.50-17 ABC', machine: 'hv90', orderQty: 600, producedQty: 0, curingMin: 7 },
+                { id: 'q_h4', material: '100015', description: '2.25-17_GR1-F', machine: 'hv90', orderQty: 900, producedQty: 0, curingMin: 7 }
+            ],
+            logs: []
+        };
+
+        let state = loadSavedState();
+        let draggedQueueId = null;
+
+        function normalizeStockRow(r) {
+            const legacyCarcass = (Number(r.carcassMain) || 0) + (Number(r.carcassAdd) || 0);
+            const carcassStock = r.carcassStock !== undefined ? Math.max(0, Number(r.carcassStock) || 0) : Math.max(0, legacyCarcass);
+            return {
+                id: r.id || ('sr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+                material: String(r.material || '').trim(),
+                description: String(r.description || '').trim(),
+                sheetRemain: Math.max(0, Number(r.sheetRemain) || 0),
+                sheetAdd: Math.max(0, Number(r.sheetAdd) || 0),
+                carcassStock
+            };
+        }
+
+        function loadSavedState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    if (data && Array.isArray(data.queueItems) && Array.isArray(data.masterMaterials)) {
+                        return {
+                            config: {
+                                berstorff: {
+                                    startTime: data.config?.berstorff?.startTime || '08:00',
+                                    firstRunning: data.config?.berstorff?.firstRunning ?? true
+                                },
+                                hv90: {
+                                    startTime: data.config?.hv90?.startTime || '08:00',
+                                    firstRunning: data.config?.hv90?.firstRunning ?? true
+                                }
+                            },
+                            masterMaterials: data.masterMaterials,
+                            stockRows: Array.isArray(data.stockRows)
+                                ? data.stockRows.map(normalizeStockRow)
+                                : JSON.parse(JSON.stringify(SAMPLE_STATE.stockRows)),
+                            queueItems: data.queueItems,
+                            logs: Array.isArray(data.logs) ? data.logs : []
+                        };
+                    }
+                }
+            } catch (err) {
+                console.error('ไม่สามารถอ่านข้อมูลจาก localStorage ได้:', err);
+            }
+            return JSON.parse(JSON.stringify(SAMPLE_STATE));
+        }
+
+        function persistState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.error('ไม่สามารถบันทึกข้อมูลลง localStorage ได้:', err);
+            }
+        }
+
+        // =====================================================================
+        // 2. ฟังก์ชันคำนวณสต็อกยางแผ่น & ยางโครง (1 ขนาด/Description = 1 แถว)
+        // =====================================================================
+
+        function normalizeSizeKey(desc) {
+            return String(desc || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
+        function getStockRowTotals(row) {
+            const sheetRemain = Math.max(0, Number(row.sheetRemain) || 0);
+            const sheetAdd = Math.max(0, Number(row.sheetAdd) || 0);
+            const totalSheet = sheetRemain + sheetAdd;
+            const carcassStock = Math.max(0, Number(row.carcassStock) || 0);
+            return {
+                sheetRemain,
+                sheetAdd,
+                totalSheet,
+                carcassStock,
+                totalBoth: totalSheet + carcassStock
+            };
+        }
+
+        function buildStockMapByDescription() {
+            const map = new Map();
+            for (const row of state.stockRows) {
+                const key = normalizeSizeKey(row.description);
+                if (key) {
+                    map.set(key, { row, totals: getStockRowTotals(row) });
+                }
+            }
+            return map;
+        }
+
+        function getCarcassStockForQueue(item, stockMap) {
+            const key = normalizeSizeKey(item.description);
+            if (stockMap.has(key)) {
+                return stockMap.get(key).totals.carcassStock;
+            }
+            return 0;
+        }
+
+        // =====================================================================
+        // 3. คำนวณเวลาเริ่ม-เสร็จของแต่ละคิว (แสดงบนหน้าแอป) & ความเสี่ยงยางโครง
+        // =====================================================================
+
+        function parseHHMM(hhmm) {
+            const parts = (hhmm || '08:00').split(':').map(Number);
+            return (parts[0] || 0) * 60 + (parts[1] || 0);
+        }
+
+        function formatClockMins(absMins, machine) {
+            const dayOffset = Math.floor(absMins / 1440);
+            const mod = ((absMins % 1440) + 1440) % 1440;
+            const hh = String(Math.floor(mod / 60)).padStart(2, '0');
+            const mm = String(Math.floor(mod % 60)).padStart(2, '0');
+            const dayLabel = dayOffset === 0 ? '' : (dayOffset === 1 ? ' (+1วัน)' : ` (+${dayOffset}วัน)`);
+
+            let shiftLabel = '☀️ กะเดียว';
+            if (machine === 'berstorff') {
+                shiftLabel = (mod >= 480 && mod < 1190) ? '☀️ กลางวัน' : '🌙 กลางคืน';
+            }
+
+            return {
+                clockText: `${hh}:${mm} น.${dayLabel}`,
+                shortClock: `${hh}:${mm}${dayLabel}`,
+                shiftLabel,
+                dayOffset
+            };
+        }
+
+        function simulateWorkDuration(startAbsMins, workMinutes, machine) {
+            let cursor = Math.round(startAbsMins);
+            let remainingWork = Math.max(0, Math.round(workMinutes));
+            let breakOverlapMins = 0;
+            let resumedNextShift = false;
+
+            const getBlockReason = (absM) => {
+                const mod = ((absM % 1440) + 1440) % 1440;
+                if (mod >= 690 && mod < 750) return 'lunch';
+                if (machine === 'berstorff') {
+                    if (mod >= 1410 || mod < 90) return 'night_break';
+                    return null;
+                } else {
+                    if (mod < 480 || mod >= 1190) return 'hv90_off';
+                    return null;
+                }
+            };
+
+            while (getBlockReason(cursor) !== null) {
+                if (getBlockReason(cursor) === 'hv90_off') resumedNextShift = true;
+                cursor++;
+            }
+
+            const actualStartAbsMins = cursor;
+
+            while (remainingWork > 0) {
+                const block = getBlockReason(cursor);
+                if (!block) {
+                    remainingWork--;
+                    cursor++;
+                } else {
+                    if (block === 'lunch' || block === 'night_break') {
+                        breakOverlapMins++;
+                    } else if (block === 'hv90_off') {
+                        resumedNextShift = true;
+                    }
+                    cursor++;
+                }
+            }
+
+            return {
+                actualStartAbsMins,
+                finishAbsMins: cursor,
+                breakOverlapMins,
+                resumedNextShift
+            };
+        }
+
+        function computeMachineQueue(machine, stockMap = null) {
+            const sMap = stockMap || buildStockMapByDescription();
+            const cfg = state.config[machine];
+            const cycleSec = machine === 'berstorff' ? 40 : 30;
+            const startBaseMins = parseHHMM(cfg.startTime);
+
+            const activeList = state.queueItems.filter(
+                item => item.machine === machine && (item.orderQty - item.producedQty) > 0
+            );
+
+            let timeCursor = startBaseMins;
+            let prevMaterial = null;
+
+            return activeList.map((item, idx) => {
+                const remainingQty = Math.max(0, item.orderQty - item.producedQty);
+                const remainingBatches = Math.ceil(remainingQty / BATCH_QTY);
+                const batchQtyNow = Math.min(BATCH_QTY, remainingQty);
+
+                let needCO = true;
+                if (idx === 0 && cfg.firstRunning) {
+                    needCO = false;
+                } else if (prevMaterial && prevMaterial === item.material) {
+                    needCO = false;
+                }
+
+                const coMin = needCO ? CO_MINUTES : 0;
+                const runMin = Math.round((batchQtyNow * cycleSec) / 60);
+                const totalRunWorkMin = coMin + runMin;
+
+                const simBatch = simulateWorkDuration(timeCursor, totalRunWorkMin, machine);
+                const startInfo = formatClockMins(simBatch.actualStartAbsMins, machine);
+                const finishInfo = formatClockMins(simBatch.finishAbsMins, machine);
+
+                const carcassStock = getCarcassStockForQueue(item, sMap);
+                const curingMin = Math.max(0.1, Number(item.curingMin) || 1);
+                const carcassRunwayMin = Math.round(carcassStock * curingMin);
+
+                const simCarcass = simulateWorkDuration(startBaseMins, carcassRunwayMin, machine);
+                const carcassEmptyInfo = formatClockMins(simCarcass.finishAbsMins, machine);
+                const bufferMin = simCarcass.finishAbsMins - simBatch.finishAbsMins;
+
+                let urgency = 'safe';
+                if (bufferMin <= 30) {
+                    urgency = 'critical';
+                } else if (bufferMin <= 90) {
+                    urgency = 'warning';
+                }
+
+                timeCursor = simBatch.finishAbsMins;
+                prevMaterial = item.material;
+
+                return {
+                    ...item,
+                    queueIndex: idx + 1,
+                    remainingQty,
+                    remainingBatches,
+                    batchQtyNow,
+                    needCO,
+                    coMin,
+                    runMin,
+                    startAbsMins: simBatch.actualStartAbsMins,
+                    startInfo,
+                    breakOverlapMins: simBatch.breakOverlapMins,
+                    resumedNextShift: simBatch.resumedNextShift,
+                    finishAbsMins: simBatch.finishAbsMins,
+                    finishInfo,
+                    carcassStock,
+                    curingMin,
+                    carcassRunwayMin,
+                    carcassEmptyAbsMins: simCarcass.finishAbsMins,
+                    carcassEmptyInfo,
+                    bufferMin,
+                    urgency
+                };
+            });
+        }
+
+        // =====================================================================
+        // 4. การแสดงผลหน้าหลัก หน้าสต็อกยางแผ่น-ยางโครง และหน้าประวัติ
+        // =====================================================================
+
+        function renderAll() {
+            populateMaterialDatalist();
+
+            document.getElementById('start-berstorff').value = state.config.berstorff.startTime;
+            document.getElementById('running-berstorff').checked = Boolean(state.config.berstorff.firstRunning);
+            document.getElementById('start-hv90').value = state.config.hv90.startTime;
+            document.getElementById('running-hv90').checked = Boolean(state.config.hv90.firstRunning);
+
+            document.getElementById('stock-size-badge').textContent = `${state.stockRows.length} ขนาด`;
+
+            const stockMap = buildStockMapByDescription();
+            renderMachineRows('berstorff', stockMap);
+            renderMachineRows('hv90', stockMap);
+            renderCompletedGrid();
+            renderConsolidatedStockTable();
+            renderLogs();
+        }
+
+        function renderMachineRows(machine, stockMap) {
+            const rows = computeMachineQueue(machine, stockMap);
+            const tbody = document.getElementById(`tbody-${machine}`);
+
+            const sumQty = rows.reduce((acc, r) => acc + r.remainingQty, 0);
+            const sumBatches = rows.reduce((acc, r) => acc + r.remainingBatches, 0);
+            document.getElementById(`rem-summary-${machine}`).textContent = `${sumQty.toLocaleString()} ชิ้น (${sumBatches} รอบ)`;
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-10 px-4 text-center text-slate-400">
+                            <div class="text-2xl mb-1">📭</div>
+                            <div class="text-sm font-medium">ไม่มีคิวค้างผลิตในเครื่อง ${machine.toUpperCase()}</div>
+                            <button type="button" onclick="openAddQueueModal('${machine}')" class="mt-2 text-xs font-bold text-blue-600 hover:underline">+ เพิ่มคิวการผลิต</button>
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map((r, idx) => {
+                const isFirst = idx === 0;
+                const pct = Math.min(100, Math.round((r.producedQty / Math.max(1, r.orderQty)) * 100));
+
+                let trClass = isFirst ? 'bg-blue-50/35' : 'bg-white';
+                if (r.urgency === 'critical') trClass = 'bg-rose-50/60';
+
+                let urgencyHtml = '';
+                if (r.urgency === 'critical') {
+                    urgencyHtml = `
+                        <div class="mt-1.5 inline-flex items-center gap-1 bg-rose-100/90 text-rose-800 border border-rose-300/80 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
+                            🔴 เสี่ยงหยุดรอ (${r.bufferMin} น.)
+                        </div>`;
+                } else if (r.urgency === 'warning') {
+                    urgencyHtml = `
+                        <div class="mt-1.5 inline-flex items-center gap-1 bg-amber-100/90 text-amber-800 border border-amber-300/80 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
+                            🟡 เฝ้าระวัง (+${r.bufferMin} น.)
+                        </div>`;
+                } else {
+                    urgencyHtml = `
+                        <div class="mt-1.5 inline-flex items-center gap-1 bg-emerald-100/85 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[11px] font-semibold">
+                            🟢 ทันส่ง (+${r.bufferMin} น.)
+                        </div>`;
+                }
+
+                const extraTags = [
+                    r.breakOverlapMins > 0 ? `<span class="text-[10px] bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full font-semibold">+พัก ${r.breakOverlapMins}น.</span>` : '',
+                    r.resumedNextShift ? `<span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-semibold">ต่อ 08:00 วันถัดไป</span>` : ''
+                ].filter(Boolean).join(' ');
+
+                return `
+                <tr draggable="true"
+                    ondragstart="onQueueDragStart(event, '${r.id}')"
+                    ondragover="onQueueDragOver(event)"
+                    ondragleave="onQueueDragLeave(event)"
+                    ondrop="onQueueDrop(event, '${r.id}')"
+                    ondragend="onQueueDragEnd(event)"
+                    class="queue-row ${trClass}">
+
+                    <td class="py-3.5 px-2.5 text-center align-top cursor-grab active:cursor-grabbing" title="ลากแถวเพื่อสลับคิว">
+                        <div class="inline-flex flex-col items-center">
+                            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold ${isFirst ? 'bg-blue-600 text-white ring-2 ring-blue-200 shadow-2xs' : 'bg-slate-200/90 text-slate-700'}">
+                                ${r.queueIndex}
+                            </span>
+                            <span class="text-[10px] text-slate-400 mt-1 select-none">⋮⋮</span>
+                        </div>
+                    </td>
+
+                    <td class="py-3.5 px-3 align-top">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[11px] font-mono font-bold bg-slate-800 text-white px-2 py-0.5 rounded-md">${escapeHtml(r.material)}</span>
+                            <span class="font-bold text-slate-900 text-sm">${escapeHtml(r.description)}</span>
+                            ${isFirst ? '<span class="text-[10px] bg-blue-600 text-white px-2 py-0.5 rounded-full font-bold">กำลังรัน</span>' : ''}
+                        </div>
+                        <div class="text-xs text-slate-600 mt-1 tabular-nums">
+                            ค้าง: <strong class="text-slate-900">${r.remainingQty.toLocaleString()}</strong> / ${r.orderQty.toLocaleString()} ชิ้น
+                            <span class="text-blue-700 font-semibold">(${r.remainingBatches} รอบ)</span>
+                        </div>
+                        <div class="w-full bg-slate-200/90 h-1.5 rounded-full mt-1.5 overflow-hidden">
+                            <div class="bg-emerald-500 h-full rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="mt-1.5 flex items-center gap-2 text-[11px]">
+                            <button type="button" onclick="openEditQueueModal('${r.id}')" class="text-slate-500 hover:text-blue-600 underline">แก้ไขยอด</button>
+                            <span class="text-slate-300">|</span>
+                            <button type="button" onclick="swapQueueMachine('${r.id}')" class="text-slate-500 hover:text-indigo-600 underline">ย้ายเครื่อง</button>
+                        </div>
+                    </td>
+
+                    <td class="py-3.5 px-2.5 text-center align-top bg-emerald-50/25">
+                        <button type="button" onclick="switchTab('stock')" title="คลิกเพื่อดู/แก้ไขสต็อกยางโครงของขนาดนี้"
+                            class="px-2.5 py-1.5 rounded-xl border ${r.urgency === 'critical' ? 'border-rose-300 bg-rose-50 text-rose-900' : 'border-emerald-200 bg-emerald-50 text-emerald-950'} font-extrabold text-sm tabular-nums hover:ring-2 hover:ring-blue-400 transition shadow-2xs">
+                            ${r.carcassStock} ชิ้น
+                        </button>
+                        <div class="text-[10px] text-slate-500 mt-1 tabular-nums">
+                            หมด ~<strong>${r.carcassEmptyInfo.shortClock}</strong>
+                        </div>
+                    </td>
+
+                    <td class="py-3.5 px-2.5 text-center align-top">
+                        <input type="number" min="0.5" step="0.05" value="${r.curingMin}"
+                            onchange="inlineUpdateQueue('${r.id}', 'curingMin', this.value)"
+                            class="stock-input w-20 text-center border border-slate-300 bg-white rounded-xl px-1.5 py-1.5 text-sm font-semibold tabular-nums">
+                        <div class="text-[10px] text-slate-500 mt-1 tabular-nums">
+                            ใช้ได้ ${r.carcassRunwayMin} น.
+                        </div>
+                    </td>
+
+                    <td class="py-3.5 px-3 align-top">
+                        <div class="inline-flex items-center gap-1.5 bg-slate-900 text-white px-2.5 py-1 rounded-xl text-xs font-bold tabular-nums shadow-2xs">
+                            <span>เริ่ม ${r.startInfo.shortClock}</span>
+                            <span class="text-sky-300">➔</span>
+                            <span class="text-emerald-300">เสร็จ ${r.finishInfo.shortClock} น.</span>
+                        </div>
+                        <div class="text-[11px] text-slate-600 mt-1.5 tabular-nums flex items-center gap-1.5 flex-wrap">
+                            <span><strong>${r.batchQtyNow} ชิ้น</strong> (${r.needCO ? 'CO 30+' : 'ต่อ+'}${r.runMin}น.)</span>
+                            <span class="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full border border-slate-200/90 font-medium">${r.finishInfo.shiftLabel}</span>
+                        </div>
+                        ${extraTags ? `<div class="mt-1">${extraTags}</div>` : ''}
+                        ${urgencyHtml}
+                    </td>
+
+                    <td class="py-3.5 px-3 text-right align-top">
+                        <div class="flex flex-col items-end gap-1.5">
+                            <button type="button" onclick="openLogModal('${r.id}', ${r.batchQtyNow})" class="bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-2xs transition w-full sm:w-auto">
+                                ✅ ผลิตเสร็จ +${r.batchQtyNow}
+                            </button>
+                            ${idx > 1 ? `
+                            <button type="button" onclick="pushToNextSlot('${r.id}')" class="bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-slate-950 text-[11px] font-bold px-2.5 py-1 rounded-xl shadow-2xs transition w-full sm:w-auto" title="ดันขึ้นคิวถัดไป">
+                                ⚡ ดันคิวถัดไป
+                            </button>` : ''}
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="shiftQueueRow('${r.id}', -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-xs transition" title="เลื่อนขึ้น">🔼</button>
+                                <button type="button" onclick="shiftQueueRow('${r.id}', 1)" ${idx === rows.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-xs transition" title="เลื่อนลง">🔽</button>
+                                <button type="button" onclick="deleteQueueItem('${r.id}')" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs transition" title="ลบออกจากคิว">🗑️</button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderConsolidatedStockTable() {
+            const q = (document.getElementById('stock-search')?.value || '').trim().toLowerCase();
+
+            let grandSheet = 0;
+            let grandCarcass = 0;
+            let grandBoth = 0;
+
+            state.stockRows.forEach(r => {
+                const t = getStockRowTotals(r);
+                grandSheet += t.totalSheet;
+                grandCarcass += t.carcassStock;
+                grandBoth += t.totalBoth;
+            });
+
+            document.getElementById('kpi-sheet-total').textContent = `${grandSheet.toLocaleString()} ชิ้น`;
+            document.getElementById('kpi-carcass-total').textContent = `${grandCarcass.toLocaleString()} ชิ้น`;
+            document.getElementById('kpi-both-total').textContent = `${grandBoth.toLocaleString()} ชิ้น`;
+            document.getElementById('kpi-size-count').textContent = `${state.stockRows.length} ขนาด / Description (แถวเดียวต่อขนาด)`;
+
+            const filtered = state.stockRows.filter(r => {
+                if (!q) return true;
+                return String(r.material).toLowerCase().includes(q) || String(r.description).toLowerCase().includes(q);
+            });
+
+            const tbody = document.getElementById('tbody-consolidated-stock');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 font-medium">ไม่พบรายการสต็อกตามคำค้นหา</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((row, idx) => {
+                const t = getStockRowTotals(row);
+                const zebraBase = idx % 2 === 1 ? 'bg-slate-50/75' : 'bg-white';
+
+                return `
+                <tr class="${zebraBase}">
+                    <td class="py-3 px-4 border-r border-slate-200/90 whitespace-nowrap align-middle">
+                        <span class="inline-block font-mono text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200 px-2.5 py-1 rounded-lg">${escapeHtml(row.material)}</span>
+                    </td>
+                    <td class="py-3 px-4 font-bold text-slate-900 border-r border-slate-200/90 align-middle">
+                        ${escapeHtml(row.description)}
+                    </td>
+
+                    <!-- คอลัมน์ย่อย ยางแผ่น: โทนสะอาดสบายตา -->
+                    <td class="py-2.5 px-2 text-center bg-slate-50/40 border-r border-slate-200/80 align-middle">
+                        <input type="number" min="0" step="1" value="${t.sheetRemain}"
+                            onchange="inlineUpdateStockField('${row.id}', 'sheetRemain', this.value)"
+                            class="stock-input w-24 text-center border border-slate-300/90 bg-white rounded-xl px-2 py-1.5 font-semibold text-slate-800 tabular-nums shadow-2xs">
+                    </td>
+                    <td class="py-2.5 px-2 text-center bg-slate-50/40 border-r border-slate-200/80 align-middle">
+                        <input type="number" min="0" step="1" value="${t.sheetAdd}"
+                            onchange="inlineUpdateStockField('${row.id}', 'sheetAdd', this.value)"
+                            class="stock-input w-24 text-center border ${t.sheetAdd > 0 ? 'border-sky-300 bg-sky-50/50 text-slate-900' : 'border-slate-300/90 bg-white text-slate-800'} rounded-xl px-2 py-1.5 font-semibold tabular-nums shadow-2xs">
+                    </td>
+                    <td class="py-3 px-3.5 text-right bg-sky-50/55 text-slate-900 font-extrabold border-r border-slate-200/90 tabular-nums whitespace-nowrap align-middle">
+                        <span class="inline-block bg-sky-100/80 text-slate-900 px-2.5 py-1 rounded-lg">${t.totalSheet.toLocaleString()}</span>
+                    </td>
+
+                    <!-- สต็อกยางโครง (ชิ้น) คอลัมน์เดียว โทน Sage/Mint อ่อนสบายตา -->
+                    <td class="py-2.5 px-2.5 text-center bg-emerald-50/30 border-r border-slate-200/90 align-middle">
+                        <input type="number" min="0" step="1" value="${t.carcassStock}"
+                            onchange="inlineUpdateStockField('${row.id}', 'carcassStock', this.value)"
+                            class="carcass-input w-24 text-center border border-emerald-200 bg-white rounded-xl px-2 py-1.5 font-bold text-slate-900 tabular-nums shadow-2xs">
+                    </td>
+
+                    <!-- รวมทั้งหมด (แผ่น + โครง) -->
+                    <td class="py-3 px-4 text-right font-extrabold text-slate-900 border-r border-slate-200/90 tabular-nums whitespace-nowrap align-middle">
+                        ${t.totalBoth.toLocaleString()} <span class="text-xs font-semibold text-slate-500">ชิ้น</span>
+                    </td>
+
+                    <!-- จัดการ -->
+                    <td class="py-2.5 px-3 text-center whitespace-nowrap align-middle">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button type="button" onclick="openAddStockModalForRow('${escapeHtml(row.material)}', '${escapeHtml(row.description)}')"
+                                class="bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl shadow-2xs transition">
+                                + บวกเพิ่มแผ่น
+                            </button>
+                            <button type="button" onclick="deleteStockRow('${row.id}')"
+                                class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-xs transition" title="ลบแถว">
+                                🗑️
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderCompletedGrid() {
+            const done = state.queueItems.filter(it => (it.orderQty - it.producedQty) <= 0);
+            const box = document.getElementById('completed-box');
+            const grid = document.getElementById('completed-grid');
+            document.getElementById('completed-badge').textContent = done.length;
+
+            if (done.length === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            grid.innerHTML = done.map(it => `
+                <div class="border border-emerald-200 bg-emerald-50/50 rounded-2xl p-3.5 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                        <div class="font-bold text-slate-900"><span class="font-mono text-blue-800">${escapeHtml(it.material)}</span> • ${escapeHtml(it.description)}</div>
+                        <div class="text-slate-500 mt-0.5">${it.machine.toUpperCase()} • ครบ ${it.producedQty.toLocaleString()}/${it.orderQty.toLocaleString()} ชิ้น</div>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="openEditQueueModal('${it.id}')" class="bg-white border border-slate-300 hover:bg-slate-50 px-2.5 py-1 rounded-xl font-medium">สั่งเพิ่ม</button>
+                        <button type="button" onclick="deleteQueueItem('${it.id}')" class="text-rose-500 hover:text-rose-700 p-1.5">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =====================================================================
+        // 5. จัดการสต็อกยางแผ่น & ยางโครง (อัปเดตคอลัมน์ตรง & คิดบวกเพิ่มแผ่นเข้าแถวเดิม)
+        // =====================================================================
+
+        function inlineUpdateStockField(id, field, rawVal) {
+            const row = state.stockRows.find(r => r.id === id);
+            if (!row) return;
+            const val = parseInt(rawVal, 10);
+            if (isNaN(val) || val < 0) return;
+            row[field] = val;
+            persistState();
+            renderAll();
+        }
+
+        function openAddStockModal(prefillMat = '', prefillDesc = '') {
+            document.getElementById('stock-modal-title').textContent = '📦 เพิ่ม / คิดบวกเพิ่มสต็อกยางแผ่น';
+            document.getElementById('s-material').value = prefillMat;
+            document.getElementById('s-desc').value = prefillDesc;
+            document.getElementById('s-add-sheet').value = 0;
+
+            const existing = state.stockRows.find(
+                r => normalizeSizeKey(r.description) === normalizeSizeKey(prefillDesc) ||
+                     (prefillMat !== '' && String(r.material).trim().toLowerCase() === String(prefillMat).trim().toLowerCase())
+            );
+            document.getElementById('s-carcass').value = existing ? existing.carcassStock : 0;
+
+            refreshStockExistingHint();
+
+            const modal = document.getElementById('stock-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openAddStockModalForRow(material, description) {
+            openAddStockModal(material, description);
+        }
+
+        function closeStockModal() {
+            const modal = document.getElementById('stock-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function refreshStockExistingHint() {
+            const desc = document.getElementById('s-desc').value.trim();
+            const mat = document.getElementById('s-material').value.trim();
+            const box = document.getElementById('s-existing-box');
+            const detail = document.getElementById('s-existing-detail');
+
+            const existing = state.stockRows.find(
+                r => normalizeSizeKey(r.description) === normalizeSizeKey(desc) ||
+                     (desc === '' && mat !== '' && String(r.material).trim().toLowerCase() === mat.toLowerCase())
+            );
+
+            if (existing) {
+                const t = getStockRowTotals(existing);
+                box.classList.remove('hidden');
+                detail.innerHTML = `ขนาด <strong>${escapeHtml(existing.description)}</strong> (${escapeHtml(existing.material)}) — รวมยางแผ่นเดิม <strong>${t.totalSheet} ชิ้น</strong> | สต็อกยางโครง <strong>${t.carcassStock} ชิ้น</strong>`;
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        function submitStockForm(e) {
+            e.preventDefault();
+            const material = document.getElementById('s-material').value.trim();
+            const description = document.getElementById('s-desc').value.trim();
+            const addSheet = Math.max(0, parseInt(document.getElementById('s-add-sheet').value, 10) || 0);
+            const carcassStock = Math.max(0, parseInt(document.getElementById('s-carcass').value, 10) || 0);
+
+            if (!material || !description) return;
+
+            const existing = state.stockRows.find(
+                r => normalizeSizeKey(r.description) === normalizeSizeKey(description)
+            );
+
+            if (existing) {
+                existing.sheetAdd = (Number(existing.sheetAdd) || 0) + addSheet;
+                existing.carcassStock = carcassStock;
+                if (material) existing.material = material;
+                showToast(`➕ คิดบวกเพิ่มแผ่นให้ "${description}" (+${addSheet} ชิ้น) แล้ว`);
+            } else {
+                state.stockRows.unshift({
+                    id: 'sr_' + Date.now(),
+                    material,
+                    description,
+                    sheetRemain: addSheet,
+                    sheetAdd: 0,
+                    carcassStock
+                });
+                showToast(`เพิ่มแถวสต็อกใหม่ "${description}" เรียบร้อย`);
+            }
+
+            persistState();
+            closeStockModal();
+            renderAll();
+        }
+
+        function deleteStockRow(id) {
+            state.stockRows = state.stockRows.filter(r => r.id !== id);
+            persistState();
+            renderAll();
+            showToast('ลบแถวสต็อกแล้ว', '🗑️');
+        }
+
+        // =====================================================================
+        // 6. การจัดลำดับคิว (เรียงตามยางโครงหมดก่อน / ดันคิวด่วน / ลากสลับแถว)
+        // =====================================================================
+
+        function sortByCarcassUrgency(machine) {
+            const stockMap = buildStockMapByDescription();
+            const machineRows = computeMachineQueue(machine, stockMap);
+            if (machineRows.length <= 1) return;
+
+            const cfg = state.config[machine];
+            const lockedFirst = cfg.firstRunning ? [machineRows[0]] : [];
+            const rest = cfg.firstRunning ? machineRows.slice(1) : [...machineRows];
+
+            rest.sort((a, b) => a.carcassEmptyAbsMins - b.carcassEmptyAbsMins);
+            const sortedIds = [...lockedFirst, ...rest].map(r => r.id);
+
+            const idMap = new Map(state.queueItems.map(item => [item.id, item]));
+            const sortedMachineItems = sortedIds.map(id => idMap.get(id)).filter(Boolean);
+
+            const newQueue = [];
+            let insertedMachine = false;
+            for (const item of state.queueItems) {
+                if (item.machine === machine) {
+                    if (!insertedMachine) {
+                        newQueue.push(...sortedMachineItems);
+                        insertedMachine = true;
+                    }
+                } else {
+                    newQueue.push(item);
+                }
+            }
+
+            state.queueItems = newQueue;
+            persistState();
+            renderAll();
+            showToast(`📉 เรียงคิว ${machine.toUpperCase()} ตามสต็อกยางโครงที่จะหมดก่อนแล้ว`);
+        }
+
+        function shiftQueueRow(id, dir) {
+            const target = state.queueItems.find(i => i.id === id);
+            if (!target) return;
+
+            const activeIndices = state.queueItems
+                .map((it, idx) => ({ it, idx }))
+                .filter(obj => obj.it.machine === target.machine && (obj.it.orderQty - obj.it.producedQty) > 0);
+
+            const pos = activeIndices.findIndex(obj => obj.it.id === id);
+            const nextPos = pos + dir;
+            if (nextPos < 0 || nextPos >= activeIndices.length) return;
+
+            const i1 = activeIndices[pos].idx;
+            const i2 = activeIndices[nextPos].idx;
+            [state.queueItems[i1], state.queueItems[i2]] = [state.queueItems[i2], state.queueItems[i1]];
+
+            persistState();
+            renderAll();
+        }
+
+        function pushToNextSlot(id) {
+            const idx = state.queueItems.findIndex(i => i.id === id);
+            if (idx === -1) return;
+            const item = state.queueItems[idx];
+            const [removed] = state.queueItems.splice(idx, 1);
+
+            const firstActiveIdx = state.queueItems.findIndex(
+                it => it.machine === item.machine && (it.orderQty - it.producedQty) > 0
+            );
+            const insertAt = firstActiveIdx === -1 ? 0 : firstActiveIdx + 1;
+            state.queueItems.splice(insertAt, 0, removed);
+
+            persistState();
+            renderAll();
+            showToast(`⚡ ดัน "${item.material} - ${item.description}" ขึ้นคิวถัดไปทันที`);
+        }
+
+        function swapQueueMachine(id) {
+            const item = state.queueItems.find(i => i.id === id);
+            if (!item) return;
+            item.machine = item.machine === 'berstorff' ? 'hv90' : 'berstorff';
+            persistState();
+            renderAll();
+            showToast(`ย้าย "${item.description}" ไปเครื่อง ${item.machine.toUpperCase()} แล้ว`);
+        }
+
+        function onQueueDragStart(e, id) {
+            draggedQueueId = id;
+            e.currentTarget.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+        function onQueueDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            e.currentTarget.classList.add('drag-over');
+        }
+        function onQueueDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+        function onQueueDrop(e, targetId) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            if (!draggedQueueId || draggedQueueId === targetId) return;
+
+            const fromIdx = state.queueItems.findIndex(i => i.id === draggedQueueId);
+            const toIdx = state.queueItems.findIndex(i => i.id === targetId);
+            if (fromIdx === -1 || toIdx === -1) return;
+
+            if (state.queueItems[fromIdx].machine !== state.queueItems[toIdx].machine) {
+                showToast('⚠️ ลากสลับได้เฉพาะภายในเครื่องเดียวกัน (หากต้องการเปลี่ยนเครื่องให้กด "ย้ายเครื่อง")', '⚠️');
+                return;
+            }
+
+            const [moved] = state.queueItems.splice(fromIdx, 1);
+            state.queueItems.splice(toIdx, 0, moved);
+            persistState();
+            renderAll();
+            showToast(`สลับคิว "${moved.description}" เรียบร้อย`);
+        }
+        function onQueueDragEnd(e) {
+            e.currentTarget.classList.remove('dragging');
+            document.querySelectorAll('.queue-row.drag-over').forEach(el => el.classList.remove('drag-over'));
+            draggedQueueId = null;
+        }
+
+        // =====================================================================
+        // 7. ฐานข้อมูล Material & ฟอร์มคีย์เลข Material แสดง Description ทันที
+        // =====================================================================
+
+        function findMasterByCode(code) {
+            const clean = String(code || '').trim().toLowerCase();
+            if (!clean) return null;
+            return state.masterMaterials.find(m => String(m.material).trim().toLowerCase() === clean) || null;
+        }
+
+        function populateMaterialDatalist() {
+            const dl = document.getElementById('material-datalist');
+            dl.innerHTML = state.masterMaterials.map(m =>
+                `<option value="${escapeHtml(m.material)}">${escapeHtml(m.description)} (Curing ${m.curingMin}น.)</option>`
+            ).join('');
+        }
+
+        function onMaterialInputChange(mode) {
+            if (mode === 's') {
+                const code = document.getElementById('s-material').value.trim();
+                const found = findMasterByCode(code);
+                if (found) {
+                    document.getElementById('s-desc').value = found.description;
+                }
+                refreshStockExistingHint();
+                return;
+            }
+
+            const code = document.getElementById('q-material').value.trim();
+            const descText = document.getElementById('q-desc-text');
+            const badge = document.getElementById('q-master-badge');
+            const customWrap = document.getElementById('q-custom-desc-wrap');
+
+            if (!code) {
+                descText.textContent = 'กรุณาพิมพ์หรือเลือกเลข Material';
+                badge.textContent = '-';
+                badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-slate-200 text-slate-700 shrink-0';
+                customWrap.classList.add('hidden');
+                return;
+            }
+
+            const found = findMasterByCode(code);
+            if (found) {
+                descText.textContent = found.description;
+                badge.textContent = 'พบในฐานข้อมูล';
+                badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 shrink-0';
+                customWrap.classList.add('hidden');
+                document.getElementById('q-curing').value = found.curingMin;
+                if (found.defaultMachine && !document.getElementById('q-edit-id').value) {
+                    document.getElementById('q-machine').value = found.defaultMachine;
+                }
+            } else {
+                descText.textContent = 'รหัสใหม่ยังไม่พบในฐานข้อมูล — กรอก Description ด้านล่างได้ทันที';
+                badge.textContent = 'รหัสใหม่';
+                badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 shrink-0';
+                customWrap.classList.remove('hidden');
+            }
+        }
+
+        function openAddQueueModal(defaultMachine = 'berstorff', prefillMaterial = '') {
+            document.getElementById('queue-modal-title').textContent = '➕ เพิ่มคิวการผลิตใหม่';
+            document.getElementById('q-edit-id').value = '';
+            document.getElementById('q-material').value = prefillMaterial;
+            document.getElementById('q-custom-desc').value = '';
+            document.getElementById('q-machine').value = defaultMachine;
+            document.getElementById('q-order').value = 900;
+            document.getElementById('q-produced').value = 0;
+            document.getElementById('q-curing').value = 8;
+
+            onMaterialInputChange('q');
+
+            const modal = document.getElementById('queue-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('q-material').focus();
+        }
+
+        function openEditQueueModal(id) {
+            const item = state.queueItems.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('queue-modal-title').textContent = `✏️ แก้ไขคิว: ${item.material} (${item.description})`;
+            document.getElementById('q-edit-id').value = item.id;
+            document.getElementById('q-material').value = item.material;
+            document.getElementById('q-custom-desc').value = item.description;
+            document.getElementById('q-machine').value = item.machine;
+            document.getElementById('q-order').value = item.orderQty;
+            document.getElementById('q-produced').value = item.producedQty;
+            document.getElementById('q-curing').value = item.curingMin;
+
+            onMaterialInputChange('q');
+            if (!findMasterByCode(item.material)) {
+                document.getElementById('q-custom-desc-wrap').classList.remove('hidden');
+            }
+
+            const modal = document.getElementById('queue-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeQueueModal() {
+            const modal = document.getElementById('queue-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitQueueForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById('q-edit-id').value;
+            const material = document.getElementById('q-material').value.trim();
+            const foundMaster = findMasterByCode(material);
+            const customDesc = document.getElementById('q-custom-desc').value.trim();
+            const description = foundMaster ? foundMaster.description : (customDesc || `รายการ ${material}`);
+
+            const machine = document.getElementById('q-machine').value;
+            const orderQty = Math.max(1, parseInt(document.getElementById('q-order').value, 10) || 300);
+            const producedQty = Math.max(0, parseInt(document.getElementById('q-produced').value, 10) || 0);
+            const curingMin = Math.max(0.1, parseFloat(document.getElementById('q-curing').value) || 8);
+
+            if (!foundMaster && customDesc) {
+                state.masterMaterials.unshift({
+                    material,
+                    description: customDesc,
+                    curingMin,
+                    defaultMachine: machine
+                });
+            }
+
+            const hasStock = state.stockRows.some(r => normalizeSizeKey(r.description) === normalizeSizeKey(description));
+            if (!hasStock) {
+                state.stockRows.push({
+                    id: 'sr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                    material,
+                    description,
+                    sheetRemain: 0,
+                    sheetAdd: 0,
+                    carcassStock: 0
+                });
+            }
+
+            if (editId) {
+                const target = state.queueItems.find(i => i.id === editId);
+                if (target) {
+                    target.material = material;
+                    target.description = description;
+                    target.machine = machine;
+                    target.orderQty = orderQty;
+                    target.producedQty = producedQty;
+                    target.curingMin = curingMin;
+                }
+                showToast(`อัปเดตคิว ${material} (${description}) แล้ว`);
+            } else {
+                state.queueItems.push({
+                    id: 'q_' + Date.now(),
+                    material,
+                    description,
+                    machine,
+                    orderQty,
+                    producedQty,
+                    curingMin
+                });
+                showToast(`เพิ่มคิว ${material} (${description}) เรียบร้อย`);
+            }
+
+            persistState();
+            closeQueueModal();
+            renderAll();
+        }
+
+        function inlineUpdateQueue(id, field, rawVal) {
+            const item = state.queueItems.find(i => i.id === id);
+            if (!item) return;
+            const val = parseFloat(rawVal);
+            if (isNaN(val) || val < 0) return;
+            item[field] = val;
+            persistState();
+            renderAll();
+        }
+
+        function deleteQueueItem(id) {
+            state.queueItems = state.queueItems.filter(i => i.id !== id);
+            persistState();
+            renderAll();
+            showToast('ลบรายการออกจากคิวแล้ว', '🗑️');
+        }
+
+        function openMasterModal() {
+            renderMasterTable();
+            const modal = document.getElementById('master-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeMasterModal() {
+            const modal = document.getElementById('master-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveSingleMaster(e) {
+            e.preventDefault();
+            const code = document.getElementById('m-code').value.trim();
+            const desc = document.getElementById('m-desc').value.trim();
+            const curing = Math.max(0.1, parseFloat(document.getElementById('m-curing').value) || 8);
+            const machine = document.getElementById('m-machine').value;
+            if (!code || !desc) return;
+
+            const existing = state.masterMaterials.find(m => m.material.toLowerCase() === code.toLowerCase());
+            if (existing) {
+                existing.description = desc;
+                existing.curingMin = curing;
+                existing.defaultMachine = machine;
+                showToast(`อัปเดตฐานข้อมูล Material ${code} แล้ว`);
+            } else {
+                state.masterMaterials.unshift({ material: code, description: desc, curingMin: curing, defaultMachine: machine });
+                showToast(`เพิ่ม Material ${code} เข้าฐานข้อมูลแล้ว`);
+            }
+
+            document.getElementById('m-code').value = '';
+            document.getElementById('m-desc').value = '';
+            persistState();
+            populateMaterialDatalist();
+            renderMasterTable();
+        }
+
+        function importBulkMaster() {
+            const raw = document.getElementById('bulk-master-text').value || '';
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            let count = 0;
+
+            for (const line of lines) {
+                const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+                const code = (cols[0] || '').trim();
+                const desc = (cols[1] || '').trim();
+                const curing = parseFloat(cols[2]);
+                if (!code || !desc) continue;
+
+                const found = state.masterMaterials.find(m => m.material.toLowerCase() === code.toLowerCase());
+                if (found) {
+                    found.description = desc;
+                    if (!isNaN(curing) && curing > 0) found.curingMin = curing;
+                } else {
+                    state.masterMaterials.unshift({
+                        material: code,
+                        description: desc,
+                        curingMin: (!isNaN(curing) && curing > 0) ? curing : 8,
+                        defaultMachine: 'berstorff'
+                    });
+                }
+                count++;
+            }
+
+            if (count > 0) {
+                document.getElementById('bulk-master-text').value = '';
+                persistState();
+                populateMaterialDatalist();
+                renderMasterTable();
+                showToast(`นำเข้า/อัปเดตฐานข้อมูล ${count} รายการสำเร็จ`);
+            } else {
+                showToast('⚠️ ไม่พบข้อมูลที่นำเข้าได้ กรุณาตรวจสอบรูปแบบแถว', '⚠️');
+            }
+        }
+
+        function renderMasterTable() {
+            const q = (document.getElementById('master-search').value || '').trim().toLowerCase();
+            const list = state.masterMaterials.filter(m =>
+                !q ||
+                String(m.material).toLowerCase().includes(q) ||
+                String(m.description).toLowerCase().includes(q)
+            );
+
+            document.getElementById('master-count-label').textContent = state.masterMaterials.length;
+            const tbody = document.getElementById('tbody-master');
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">ไม่พบรายการที่ค้นหา</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(m => `
+                <tr>
+                    <td class="py-2.5 px-3.5 whitespace-nowrap"><span class="font-mono text-xs font-bold bg-blue-50 text-blue-900 border border-blue-200/80 px-2 py-0.5 rounded-md">${escapeHtml(m.material)}</span></td>
+                    <td class="py-2.5 px-3.5 font-semibold text-slate-800">${escapeHtml(m.description)}</td>
+                    <td class="py-2.5 px-3 text-center tabular-nums text-slate-700">${m.curingMin} น./ชิ้น</td>
+                    <td class="py-2.5 px-3 text-center">
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${m.defaultMachine === 'hv90' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">
+                            ${m.defaultMachine === 'hv90' ? 'HV-90' : 'BERSTORFF'}
+                        </span>
+                    </td>
+                    <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
+                        <button type="button" onclick="useMasterInQueue('${escapeHtml(m.material)}', '${m.defaultMachine}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-2.5 py-1 rounded-xl mr-1 transition">+ สั่งผลิต</button>
+                        <button type="button" onclick="deleteMasterItem('${escapeHtml(m.material)}')" class="text-slate-400 hover:text-rose-600 text-xs p-1 transition">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function useMasterInQueue(code, machine) {
+            closeMasterModal();
+            openAddQueueModal(machine || 'berstorff', code);
+        }
+
+        function deleteMasterItem(code) {
+            state.masterMaterials = state.masterMaterials.filter(m => m.material !== code);
+            persistState();
+            populateMaterialDatalist();
+            renderMasterTable();
+            showToast(`ลบ Material ${code} ออกจากฐานข้อมูลแล้ว`, '🗑️');
+        }
+
+        // =====================================================================
+        // 8. บันทึกผลิตรายวัน & คัดลอกข้อความส่งกลุ่ม LINE (ไม่มีเรื่องเวลาในข้อความ)
+        // =====================================================================
+
+        function openLogModal(id, suggestedQty) {
+            const item = state.queueItems.find(i => i.id === id);
+            if (!item) return;
+            const stockMap = buildStockMapByDescription();
+            const carcassStock = getCarcassStockForQueue(item, stockMap);
+            const rem = Math.max(0, item.orderQty - item.producedQty);
+
+            document.getElementById('log-q-id').value = id;
+            document.getElementById('log-item-title').textContent = `${item.material} • ${item.description} (${item.machine.toUpperCase()})`;
+            document.getElementById('log-item-sub').textContent = `ออเดอร์ ${item.orderQty.toLocaleString()} | ผลิตแล้ว ${item.producedQty.toLocaleString()} | ค้าง ${rem.toLocaleString()} ชิ้น | สต็อกยางโครง ${carcassStock} ชิ้น`;
+            document.getElementById('log-qty').value = suggestedQty || 300;
+            document.getElementById('log-note').value = '';
+
+            const modal = document.getElementById('log-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLogModal() {
+            const modal = document.getElementById('log-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitProductionLog(e) {
+            e.preventDefault();
+            const id = document.getElementById('log-q-id').value;
+            const qty = Math.max(1, parseInt(document.getElementById('log-qty').value, 10) || 0);
+            const addSheet = document.getElementById('log-add-sheet').checked;
+            const note = document.getElementById('log-note').value.trim();
+
+            const item = state.queueItems.find(i => i.id === id);
+            if (!item) return;
+
+            item.producedQty += qty;
+            if (addSheet) {
+                const existingRow = state.stockRows.find(
+                    r => normalizeSizeKey(r.description) === normalizeSizeKey(item.description)
+                );
+                if (existingRow) {
+                    existingRow.sheetAdd = (Number(existingRow.sheetAdd) || 0) + qty;
+                } else {
+                    state.stockRows.unshift({
+                        id: 'sr_' + Date.now(),
+                        material: item.material,
+                        description: item.description,
+                        sheetRemain: 0,
+                        sheetAdd: qty,
+                        carcassStock: 0
+                    });
+                }
+            }
+
+            const now = new Date();
+            state.logs.unshift({
+                id: 'log_' + Date.now(),
+                dateStr: now.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+                timeStr: now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
+                machine: item.machine,
+                material: item.material,
+                description: item.description,
+                qty,
+                note: note || (addSheet ? 'ผลิตเสร็จ + บวกเพิ่มแผ่น' : 'บันทึกยอดผลิตเสร็จ')
+            });
+
+            persistState();
+            closeLogModal();
+            renderAll();
+            showToast(`✅ บันทึกยอดผลิต ${item.description} +${qty} ชิ้นแล้ว`);
+        }
+
+        function renderLogs() {
+            document.getElementById('log-badge').textContent = state.logs.length;
+            const filter = document.getElementById('log-filter').value;
+            const rows = state.logs.filter(l => filter === 'ALL' || l.machine === filter);
+
+            const byDate = {};
+            rows.forEach(r => {
+                if (!byDate[r.dateStr]) byDate[r.dateStr] = { berstorff: 0, hv90: 0, total: 0 };
+                byDate[r.dateStr][r.machine] += r.qty;
+                byDate[r.dateStr].total += r.qty;
+            });
+
+            const summaryGrid = document.getElementById('daily-summary-grid');
+            const dateKeys = Object.keys(byDate).slice(0, 4);
+            summaryGrid.innerHTML = dateKeys.map(d => `
+                <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5">
+                    <div class="text-xs font-bold text-slate-500">📅 ${d}</div>
+                    <div class="text-lg font-extrabold text-slate-900 mt-0.5 tabular-nums">${byDate[d].total.toLocaleString()} ชิ้น</div>
+                    <div class="text-[11px] text-slate-600 mt-1 flex justify-between">
+                        <span>BERSTORFF: <strong>${byDate[d].berstorff.toLocaleString()}</strong></span>
+                        <span>HV-90: <strong>${byDate[d].hv90.toLocaleString()}</strong></span>
+                    </div>
+                </div>
+            `).join('');
+
+            const tbody = document.getElementById('tbody-logs');
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400 font-medium">ยังไม่มีประวัติบันทึกยอดผลิต</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map(l => `
+                <tr>
+                    <td class="py-3 px-4 text-xs text-slate-600 tabular-nums whitespace-nowrap">${l.dateStr} <span class="text-slate-400">${l.timeStr} น.</span></td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${l.machine === 'berstorff' ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800'}">
+                            ${l.machine === 'berstorff' ? 'BERSTORFF' : 'HV-90'}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 font-bold text-slate-900"><span class="font-mono text-xs text-blue-800 bg-blue-50 border border-blue-200/70 px-2 py-0.5 rounded-md mr-1.5">${escapeHtml(l.material)}</span>${escapeHtml(l.description)}</td>
+                    <td class="py-3 px-4 text-right font-extrabold text-emerald-700 tabular-nums whitespace-nowrap">+${l.qty.toLocaleString()} ชิ้น</td>
+                    <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(l.note)}</td>
+                    <td class="py-3 px-4 text-center"><button type="button" onclick="deleteLogRow('${l.id}')" class="text-slate-400 hover:text-rose-600 text-xs p-1 transition">🗑️</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteLogRow(id) {
+            state.logs = state.logs.filter(l => l.id !== id);
+            persistState();
+            renderLogs();
+        }
+
+        function clearAllLogs() {
+            state.logs = [];
+            persistState();
+            renderLogs();
+            showToast('ล้างประวัติการผลิตทั้งหมดแล้ว', '🗑️');
+        }
+
+        function openLineModal() {
+            buildLineMessage();
+            const modal = document.getElementById('line-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLineModal() {
+            const modal = document.getElementById('line-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * สร้างข้อความส่งเข้ากลุ่ม LINE โดยตัดเรื่องเวลาออกทั้งหมด
+         */
+        function buildLineMessage() {
+            const showB = document.getElementById('line-opt-berstorff').checked;
+            const showH = document.getElementById('line-opt-hv90').checked;
+            const stockMap = buildStockMapByDescription();
+            const dateStr = new Date().toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+            const out = [];
+            const watchItems = [];
+
+            out.push(`📋 แผนคิวผลิต EXTRUSION (${dateStr})`);
+            out.push(`────────────────────────`);
+
+            const appendBlock = (machine, headerTitle) => {
+                const list = computeMachineQueue(machine, stockMap);
+                out.push(`🏭 [${headerTitle}]`);
+
+                if (list.length === 0) {
+                    out.push(`   • ไม่มีคิวค้างผลิต`);
+                } else {
+                    list.forEach((r) => {
+                        const sEntry = stockMap.get(normalizeSizeKey(r.description));
+                        const totalSheet = sEntry ? sEntry.totals.totalSheet : 0;
+
+                        let badgeText = '🟢 ทันส่ง';
+                        if (r.urgency === 'critical') {
+                            badgeText = '🔴 เสี่ยงหยุดรอ';
+                            watchItems.push(`- [${r.material}] ${r.description} (${headerTitle}) • ยางแผ่นรวม ${totalSheet} ชิ้น • สต็อกยางโครง ${r.carcassStock} ชิ้น ${badgeText}`);
+                        } else if (r.urgency === 'warning') {
+                            badgeText = '🟡 เฝ้าระวัง';
+                            watchItems.push(`- [${r.material}] ${r.description} (${headerTitle}) • ยางแผ่นรวม ${totalSheet} ชิ้น • สต็อกยางโครง ${r.carcassStock} ชิ้น ${badgeText}`);
+                        }
+
+                        out.push(`${r.queueIndex}. [${r.material}] ${r.description}`);
+                        out.push(`   • ยอดผลิต: ค้าง ${r.remainingQty.toLocaleString()}/${r.orderQty.toLocaleString()} ชิ้น (${r.remainingBatches} รอบ | รอบนี้ ${r.batchQtyNow} ชิ้น)`);
+                        out.push(`   • สต็อก: ยางแผ่นรวม ${totalSheet} ชิ้น | สต็อกยางโครง ${r.carcassStock} ชิ้น`);
+                        out.push(`   • สถานะ: ${badgeText}`);
+                    });
+                }
+                out.push(`────────────────────────`);
+            };
+
+            if (showB) appendBlock('berstorff', 'BERSTORFF');
+            if (showH) appendBlock('hv90', 'HV-90');
+
+            if (watchItems.length > 0) {
+                out.push(`⚠️ รายการที่ต้องเฝ้าระวัง/เร่งส่งยางโครง:`);
+                out.push(...watchItems);
+            }
+
+            document.getElementById('line-textarea').value = out.join('\n');
+        }
+
+        function copyLineText() {
+            const ta = document.getElementById('line-textarea');
+            ta.select();
+            ta.setSelectionRange(0, 999999);
+            try {
+                document.execCommand('copy');
+                showToast('📋 คัดลอกข้อความคิวส่งกลุ่ม LINE เรียบร้อย!', '💬');
+                closeLineModal();
+            } catch (err) {
+                showToast('⚠️ กรุณาเลือกข้อความแล้วกด Ctrl+C / Cmd+C', '⚠️');
+            }
+        }
+
+        // =====================================================================
+        // 9. การตั้งค่าเครื่อง / สลับ 3 หน้า / สำรองนำเข้า JSON / Toast
+        // =====================================================================
+
+        function updateConfig(machine) {
+            state.config[machine].startTime = document.getElementById(`start-${machine}`).value || '08:00';
+            state.config[machine].firstRunning = document.getElementById(`running-${machine}`).checked;
+            persistState();
+            renderAll();
+        }
+
+        function setPresetTime(machine, hhmm) {
+            document.getElementById(`start-${machine}`).value = hhmm;
+            updateConfig(machine);
+            showToast(`ตั้งเวลาเริ่ม ${machine.toUpperCase()} เป็น ${hhmm} น.`);
+        }
+
+        function setCurrentTime(machine) {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById(`start-${machine}`).value = `${hh}:${mm}`;
+            updateConfig(machine);
+            showToast(`ตั้งเวลาเริ่ม ${machine.toUpperCase()} เป็น ${hh}:${mm} น.`);
+        }
+
+        function switchTab(tab) {
+            const vQueue = document.getElementById('view-queue');
+            const vStock = document.getElementById('view-stock');
+            const vLogs = document.getElementById('view-logs');
+
+            const bQueue = document.getElementById('tab-queue');
+            const bStock = document.getElementById('tab-stock');
+            const bLogs = document.getElementById('tab-logs');
+
+            const inactiveClass = 'px-3.5 py-1.5 rounded-xl font-semibold text-slate-300 hover:bg-slate-700/80 transition flex items-center gap-1.5';
+            const activeClass = 'px-3.5 py-1.5 rounded-xl font-bold bg-blue-600 text-white shadow-sm transition flex items-center gap-1.5';
+
+            vQueue.classList.add('hidden');
+            vStock.classList.add('hidden');
+            vLogs.classList.add('hidden');
+
+            bQueue.className = inactiveClass;
+            bStock.className = inactiveClass;
+            bLogs.className = inactiveClass;
+
+            if (tab === 'queue') {
+                vQueue.classList.remove('hidden');
+                bQueue.className = activeClass;
+            } else if (tab === 'stock') {
+                vStock.classList.remove('hidden');
+                bStock.className = activeClass;
+                renderConsolidatedStockTable();
+            } else {
+                vLogs.classList.remove('hidden');
+                bLogs.className = activeClass;
+                renderLogs();
+            }
+        }
+
+        function exportJsonFile() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `extrusion_stock_plan_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('💾 สำรองไฟล์ข้อมูลเรียบร้อยแล้ว');
+        }
+
+        function importJsonFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.queueItems)) {
+                        state = {
+                            config: {
+                                berstorff: {
+                                    startTime: parsed.config?.berstorff?.startTime || '08:00',
+                                    firstRunning: parsed.config?.berstorff?.firstRunning ?? true
+                                },
+                                hv90: {
+                                    startTime: parsed.config?.hv90?.startTime || '08:00',
+                                    firstRunning: parsed.config?.hv90?.firstRunning ?? true
+                                }
+                            },
+                            masterMaterials: Array.isArray(parsed.masterMaterials) ? parsed.masterMaterials : JSON.parse(JSON.stringify(SAMPLE_STATE.masterMaterials)),
+                            stockRows: Array.isArray(parsed.stockRows)
+                                ? parsed.stockRows.map(normalizeStockRow)
+                                : JSON.parse(JSON.stringify(SAMPLE_STATE.stockRows)),
+                            queueItems: parsed.queueItems,
+                            logs: Array.isArray(parsed.logs) ? parsed.logs : []
+                        };
+                        persistState();
+                        renderAll();
+                        showToast('📂 นำเข้าข้อมูลจากไฟล์สำเร็จ');
+                    } else {
+                        showToast('⚠️ ไฟล์ไม่ตรงรูปแบบที่ระบบรองรับ', '⚠️');
+                    }
+                } catch (err) {
+                    showToast('⚠️ ไม่สามารถอ่านไฟล์ JSON ได้', '⚠️');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function resetToSample() {
+            state = JSON.parse(JSON.stringify(SAMPLE_STATE));
+            persistState();
+            renderAll();
+            closeResetModal();
+            showToast('🔄 รีเซ็ตกลับเป็นข้อมูลตัวอย่างเรียบร้อย');
+        }
+
+        let toastTimeout = null;
+        function showToast(message, icon = '✅') {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.remove('translate-y-2', 'opacity-0'), 10);
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                el.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => el.classList.add('hidden'), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(s) {
+            return String(s || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        window.onload = function() {
+            renderAll();
+        };
+    </script>
+</body>
+</html>
