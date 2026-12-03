@@ -141,11 +141,25 @@
     <!-- พื้นที่เนื้อหาหลัก -->
     <main class="flex-1 max-w-[1780px] w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
 
+        <!-- แบนเนอร์แจ้งเตือนเมื่อมีออเดอร์ผลิตครบยอดแล้ว -->
+        <div id="order-complete-alert" class="hidden bg-emerald-950 text-white rounded-2xl p-4 shadow-lg border border-emerald-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <span class="text-2xl shrink-0">🎉</span>
+                <div>
+                    <div id="order-complete-title" class="text-sm sm:text-base font-extrabold text-emerald-300">ครบออเดอร์แล้ว!</div>
+                    <div id="order-complete-detail" class="text-xs text-emerald-100/90 mt-0.5"></div>
+                </div>
+            </div>
+            <button type="button" onclick="dismissCompleteBanner()" class="self-end sm:self-center bg-white/10 hover:bg-white/20 text-emerald-100 text-xs font-bold px-3 py-1.5 rounded-xl transition shrink-0">
+                รับทราบ
+            </button>
+        </div>
+
         <!-- ================= หน้า 1: ตารางคิวผลิต EXTRUSION ================= -->
         <div id="view-queue" class="space-y-5">
 
-            <!-- แถบสถานะป้องกันไลน์หยุด & คำแนะนำ -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <!-- แถบสถานะป้องกันไลน์หยุด & กำหนดสัปดาห์ -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                     <span class="inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 border border-rose-200/90 px-3 py-1.5 rounded-full font-bold">
                         🔴 เสี่ยงหยุดรอ: Buffer &le; 30 น. หรือยางโครงหมดก่อนเสร็จ
@@ -157,8 +171,21 @@
                         🟢 ทันส่ง: Buffer &gt; 90 น.
                     </span>
                 </div>
-                <div class="text-xs text-slate-600 flex flex-wrap items-center gap-2">
-                    <span>💡 จัดคิวเองได้อิสระ • สต็อกยางโครงเชื่อมตรงจากหน้า</span>
+
+                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                    <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+                        <label for="week-ref-day" class="font-bold text-slate-700">อ้างอิงวันในสัปดาห์:</label>
+                        <select id="week-ref-day" onchange="updateWeekRefDay(this.value)" class="bg-white border border-slate-300 rounded-lg px-2 py-0.5 font-bold text-slate-800">
+                            <option value="1">จันทร์</option>
+                            <option value="2">อังคาร</option>
+                            <option value="3">พุธ</option>
+                            <option value="4">พฤหัสบดี</option>
+                            <option value="5">ศุกร์</option>
+                            <option value="6">เสาร์</option>
+                            <option value="7">อาทิตย์</option>
+                        </select>
+                    </div>
+                    <span>💡 กำหนดวันครบออเดอร์ในสัปดาห์ได้รายคิว</span>
                     <button type="button" onclick="switchTab('stock')" class="text-blue-700 font-bold underline decoration-blue-300 underline-offset-2 hover:text-blue-900">📦 สต็อกยางแผ่น & ยางโครง</button>
                 </div>
             </div>
@@ -210,10 +237,10 @@
                             <thead>
                                 <tr class="bg-slate-100/95 text-slate-600 text-[11px] uppercase tracking-wider sticky top-0 z-10">
                                     <th class="py-3 px-2.5 text-center w-12 border-b border-slate-200 font-bold">คิว</th>
-                                    <th class="py-3 px-3 min-w-[165px] border-b border-slate-200 font-bold">Material / Description / ยอด</th>
+                                    <th class="py-3 px-3 min-w-[175px] border-b border-slate-200 font-bold">Material / Description / กำหนดสัปดาห์</th>
                                     <th class="py-3 px-2.5 text-center w-24 border-b border-slate-200 font-bold bg-emerald-50/50 text-emerald-900">สต็อกยางโครง<br><span class="text-[10px] font-normal text-emerald-700/80">(ชิ้น)</span></th>
                                     <th class="py-3 px-2.5 text-center w-24 border-b border-slate-200 font-bold">Cycle ปลายทาง<br><span class="text-[10px] font-normal text-slate-400">(นาที/ชิ้น)</span></th>
-                                    <th class="py-3 px-3 min-w-[205px] border-b border-slate-200 font-bold">เริ่ม - เสร็จ & สถานะยางโครง</th>
+                                    <th class="py-3 px-3 min-w-[215px] border-b border-slate-200 font-bold">รอบนี้ / ครบออเดอร์ & สถานะ</th>
                                     <th class="py-3 px-3 text-right min-w-[130px] border-b border-slate-200 font-bold">จัดการคิว</th>
                                 </tr>
                             </thead>
@@ -266,10 +293,10 @@
                             <thead>
                                 <tr class="bg-slate-100/95 text-slate-600 text-[11px] uppercase tracking-wider sticky top-0 z-10">
                                     <th class="py-3 px-2.5 text-center w-12 border-b border-slate-200 font-bold">คิว</th>
-                                    <th class="py-3 px-3 min-w-[165px] border-b border-slate-200 font-bold">Material / Description / ยอด</th>
+                                    <th class="py-3 px-3 min-w-[175px] border-b border-slate-200 font-bold">Material / Description / กำหนดสัปดาห์</th>
                                     <th class="py-3 px-2.5 text-center w-24 border-b border-slate-200 font-bold bg-emerald-50/50 text-emerald-900">สต็อกยางโครง<br><span class="text-[10px] font-normal text-emerald-700/80">(ชิ้น)</span></th>
                                     <th class="py-3 px-2.5 text-center w-24 border-b border-slate-200 font-bold">Cycle ปลายทาง<br><span class="text-[10px] font-normal text-slate-400">(นาที/ชิ้น)</span></th>
-                                    <th class="py-3 px-3 min-w-[205px] border-b border-slate-200 font-bold">เริ่ม - เสร็จ & สถานะยางโครง</th>
+                                    <th class="py-3 px-3 min-w-[215px] border-b border-slate-200 font-bold">รอบนี้ / ครบออเดอร์ & สถานะ</th>
                                     <th class="py-3 px-3 text-right min-w-[130px] border-b border-slate-200 font-bold">จัดการคิว</th>
                                 </tr>
                             </thead>
@@ -281,9 +308,9 @@
             </div>
 
             <!-- รายการที่ผลิตครบออเดอร์แล้ว -->
-            <div id="completed-box" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 hidden">
+            <div id="completed-box" class="bg-white rounded-2xl shadow-sm border border-emerald-200/90 p-4 sm:p-5 hidden">
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
                         <span>🎉 ผลิตครบยอดออเดอร์แล้ว</span>
                         <span id="completed-badge" class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-0.5 rounded-full font-bold tabular-nums">0</span>
                     </h3>
@@ -469,17 +496,30 @@
                     <input type="text" id="q-custom-desc" placeholder="เช่น 2.75-17_M912" class="w-full border border-amber-300 bg-amber-50/40 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label for="q-machine" class="block font-semibold text-slate-700 mb-1">เครื่องจักร <span class="text-rose-500">*</span></label>
                         <select id="q-machine" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="berstorff">BERSTORFF (40 วิ/ชิ้น | 24 ชม.)</option>
-                            <option value="hv90">HV-90 (30 วิ/ชิ้น | 08:00–19:50)</option>
+                            <option value="berstorff">BERSTORFF (40 วิ/ชิ้น)</option>
+                            <option value="hv90">HV-90 (30 วิ/ชิ้น)</option>
                         </select>
                     </div>
                     <div>
-                        <label for="q-curing" class="block font-semibold text-slate-700 mb-1">Cycle Time ปลายทาง (นาที/ชิ้น)</label>
+                        <label for="q-curing" class="block font-semibold text-slate-700 mb-1">Cycle ปลายทาง (น./ชิ้น)</label>
                         <input type="number" id="q-curing" required min="0.5" step="0.05" value="8" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label for="q-due-day" class="block font-semibold text-slate-700 mb-1">กำหนดครบในสัปดาห์</label>
+                        <select id="q-due-day" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="0">ไม่ระบุวัน</option>
+                            <option value="1">วันจันทร์</option>
+                            <option value="2">วันอังคาร</option>
+                            <option value="3">วันพุธ</option>
+                            <option value="4">วันพฤหัสบดี</option>
+                            <option value="5">วันศุกร์</option>
+                            <option value="6">วันเสาร์</option>
+                            <option value="7">วันอาทิตย์</option>
+                        </select>
                     </div>
                 </div>
 
@@ -638,8 +678,9 @@
                 </div>
                 <div>
                     <label for="log-qty" class="block font-bold text-slate-700 mb-1">จำนวนที่ผลิตเสร็จ (ชิ้น)</label>
-                    <div class="flex gap-2">
-                        <input type="number" id="log-qty" required min="1" step="1" value="300" class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2 font-bold tabular-nums">
+                    <div class="flex gap-2 flex-wrap">
+                        <input type="number" id="log-qty" required min="1" step="1" value="300" class="flex-1 min-w-[120px] border border-slate-300 rounded-xl px-3.5 py-2 font-bold tabular-nums">
+                        <button type="button" id="log-fill-rem-btn" onclick="fillRemainingLogQty()" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold">ครบออเดอร์</button>
                         <button type="button" onclick="document.getElementById('log-qty').value=300" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">300</button>
                     </div>
                 </div>
@@ -670,7 +711,7 @@
             </div>
             <div class="p-5 overflow-y-auto space-y-3 flex-1">
                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-                    <span>ข้อความส่ง LINE เน้นคิว ยอดผลิต สต็อกยางแผ่นรวม/สต็อกยางโครง และสถานะ (ไม่ใส่เวลา):</span>
+                    <span>ข้อความส่ง LINE เน้นคิว กำหนดวันในสัปดาห์ ยอดผลิต สต็อกยางแผ่นรวม/สต็อกยางโครง และสถานะ (ไม่ใส่เวลา):</span>
                     <div class="flex items-center gap-3">
                         <label class="flex items-center gap-1 cursor-pointer">
                             <input type="checkbox" id="line-opt-berstorff" checked onchange="buildLineMessage()" class="rounded text-blue-600">
@@ -714,9 +755,25 @@
         const STORAGE_KEY = 'extrusion_stock_planner_v2026_12_06';
         const BATCH_QTY = 300;
         const CO_MINUTES = 30;
+        const WEEK_DAYS = {
+            0: 'ไม่ระบุวัน',
+            1: 'วันจันทร์',
+            2: 'วันอังคาร',
+            3: 'วันพุธ',
+            4: 'วันพฤหัสบดี',
+            5: 'วันศุกร์',
+            6: 'วันเสาร์',
+            7: 'วันอาทิตย์'
+        };
+
+        function getTodayWeekDayNum() {
+            const d = new Date().getDay(); // 0=Sun..6=Sat
+            return d === 0 ? 7 : d;
+        }
 
         const SAMPLE_STATE = {
             config: {
+                weekRefDay: getTodayWeekDayNum(),
                 berstorff: { startTime: '08:00', firstRunning: true },
                 hv90: { startTime: '08:00', firstRunning: true }
             },
@@ -753,20 +810,21 @@
                 { id: 'sr_7', material: '100248', description: '80/90-17 A958', sheetRemain: 140, sheetAdd: 0, carcassStock: 30 }
             ],
             queueItems: [
-                { id: 'q_b1', material: '100010', description: '3.00-16_GR1-R', machine: 'berstorff', orderQty: 1500, producedQty: 600, curingMin: 9 },
-                { id: 'q_b2', material: '100146', description: '90/90-14 A 901', machine: 'berstorff', orderQty: 1350, producedQty: 300, curingMin: 12 },
-                { id: 'q_b3', material: '100306', description: '80/100-17 XM1', machine: 'berstorff', orderQty: 900, producedQty: 0, curingMin: 9 },
-                { id: 'q_b4', material: '100248', description: '80/90-17 A958', machine: 'berstorff', orderQty: 1200, producedQty: 0, curingMin: 9 },
-                { id: 'q_h1', material: '100014', description: '2.00-17_M912', machine: 'hv90', orderQty: 1200, producedQty: 300, curingMin: 7 },
-                { id: 'q_h2', material: '100164', description: '2.75-17 A928', machine: 'hv90', orderQty: 900, producedQty: 0, curingMin: 8 },
-                { id: 'q_h3', material: '100032', description: '2.50-17 ABC', machine: 'hv90', orderQty: 600, producedQty: 0, curingMin: 7 },
-                { id: 'q_h4', material: '100015', description: '2.25-17_GR1-F', machine: 'hv90', orderQty: 900, producedQty: 0, curingMin: 7 }
+                { id: 'q_b1', material: '100010', description: '3.00-16_GR1-R', machine: 'berstorff', orderQty: 1500, producedQty: 600, curingMin: 9, dueDay: 4 },
+                { id: 'q_b2', material: '100146', description: '90/90-14 A 901', machine: 'berstorff', orderQty: 1350, producedQty: 300, curingMin: 12, dueDay: 5 },
+                { id: 'q_b3', material: '100306', description: '80/100-17 XM1', machine: 'berstorff', orderQty: 900, producedQty: 0, curingMin: 9, dueDay: 5 },
+                { id: 'q_b4', material: '100248', description: '80/90-17 A958', machine: 'berstorff', orderQty: 1200, producedQty: 0, curingMin: 9, dueDay: 6 },
+                { id: 'q_h1', material: '100014', description: '2.00-17_M912', machine: 'hv90', orderQty: 1200, producedQty: 300, curingMin: 7, dueDay: 4 },
+                { id: 'q_h2', material: '100164', description: '2.75-17 A928', machine: 'hv90', orderQty: 900, producedQty: 0, curingMin: 8, dueDay: 5 },
+                { id: 'q_h3', material: '100032', description: '2.50-17 ABC', machine: 'hv90', orderQty: 600, producedQty: 0, curingMin: 7, dueDay: 5 },
+                { id: 'q_h4', material: '100015', description: '2.25-17_GR1-F', machine: 'hv90', orderQty: 900, producedQty: 0, curingMin: 7, dueDay: 6 }
             ],
             logs: []
         };
 
         let state = loadSavedState();
         let draggedQueueId = null;
+        let currentLogMaxRemaining = 300;
 
         function normalizeStockRow(r) {
             const legacyCarcass = (Number(r.carcassMain) || 0) + (Number(r.carcassAdd) || 0);
@@ -781,6 +839,16 @@
             };
         }
 
+        function normalizeQueueItem(q) {
+            return {
+                ...q,
+                orderQty: Math.max(1, Number(q.orderQty) || 300),
+                producedQty: Math.max(0, Number(q.producedQty) || 0),
+                curingMin: Math.max(0.1, Number(q.curingMin) || 8),
+                dueDay: Number(q.dueDay) >= 1 && Number(q.dueDay) <= 7 ? Number(q.dueDay) : 0
+            };
+        }
+
         function loadSavedState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -789,6 +857,9 @@
                     if (data && Array.isArray(data.queueItems) && Array.isArray(data.masterMaterials)) {
                         return {
                             config: {
+                                weekRefDay: Number(data.config?.weekRefDay) >= 1 && Number(data.config?.weekRefDay) <= 7
+                                    ? Number(data.config.weekRefDay)
+                                    : getTodayWeekDayNum(),
                                 berstorff: {
                                     startTime: data.config?.berstorff?.startTime || '08:00',
                                     firstRunning: data.config?.berstorff?.firstRunning ?? true
@@ -802,7 +873,7 @@
                             stockRows: Array.isArray(data.stockRows)
                                 ? data.stockRows.map(normalizeStockRow)
                                 : JSON.parse(JSON.stringify(SAMPLE_STATE.stockRows)),
-                            queueItems: data.queueItems,
+                            queueItems: data.queueItems.map(normalizeQueueItem),
                             logs: Array.isArray(data.logs) ? data.logs : []
                         };
                     }
@@ -863,7 +934,7 @@
         }
 
         // =====================================================================
-        // 3. คำนวณเวลาเริ่ม-เสร็จของแต่ละคิว (แสดงบนหน้าแอป) & ความเสี่ยงยางโครง
+        // 3. คำนวณเวลาเริ่ม-เสร็จของแต่ละคิว & วันครบออเดอร์ในสัปดาห์
         // =====================================================================
 
         function parseHHMM(hhmm) {
@@ -878,6 +949,10 @@
             const mm = String(Math.floor(mod % 60)).padStart(2, '0');
             const dayLabel = dayOffset === 0 ? '' : (dayOffset === 1 ? ' (+1วัน)' : ` (+${dayOffset}วัน)`);
 
+            const refDay = Number(state.config.weekRefDay) || getTodayWeekDayNum();
+            const estDayNum = ((refDay - 1 + dayOffset) % 7) + 1;
+            const estDayName = WEEK_DAYS[estDayNum] || '';
+
             let shiftLabel = '☀️ กะเดียว';
             if (machine === 'berstorff') {
                 shiftLabel = (mod >= 480 && mod < 1190) ? '☀️ กลางวัน' : '🌙 กลางคืน';
@@ -887,7 +962,9 @@
                 clockText: `${hh}:${mm} น.${dayLabel}`,
                 shortClock: `${hh}:${mm}${dayLabel}`,
                 shiftLabel,
-                dayOffset
+                dayOffset,
+                estDayNum,
+                estDayName
             };
         }
 
@@ -939,6 +1016,46 @@
             };
         }
 
+        function computeOrderCompletionInfo(finishAbsMins, dueDay, machine) {
+            const finishInfo = formatClockMins(finishAbsMins, machine);
+            const dueNum = Number(dueDay) || 0;
+            if (!dueNum) {
+                return {
+                    hasDue: false,
+                    dueNum: 0,
+                    dueName: WEEK_DAYS[0],
+                    finishInfo,
+                    scheduleStatus: 'none',
+                    scheduleLabel: `ครบ ~${finishInfo.estDayName} ${finishInfo.clockText}`
+                };
+            }
+
+            const refDay = Number(state.config.weekRefDay) || getTodayWeekDayNum();
+            const dueOffsetFromRef = (dueNum - refDay + 7) % 7;
+            const dueDeadlineAbsMins = dueOffsetFromRef * 1440 + 1439;
+            const diffMins = dueDeadlineAbsMins - finishAbsMins;
+
+            let scheduleStatus = 'on_time';
+            let scheduleLabel = `ครบ ${finishInfo.estDayName} ${finishInfo.shortClock} (ทันกำหนด${WEEK_DAYS[dueNum]})`;
+
+            if (diffMins < 0) {
+                scheduleStatus = 'late';
+                scheduleLabel = `ครบ ${finishInfo.estDayName} ${finishInfo.shortClock} (เลยกำหนด${WEEK_DAYS[dueNum]})`;
+            } else if (diffMins <= 360) {
+                scheduleStatus = 'tight';
+                scheduleLabel = `ครบ ${finishInfo.estDayName} ${finishInfo.shortClock} (เฉียดกำหนด${WEEK_DAYS[dueNum]})`;
+            }
+
+            return {
+                hasDue: true,
+                dueNum,
+                dueName: WEEK_DAYS[dueNum],
+                finishInfo,
+                scheduleStatus,
+                scheduleLabel
+            };
+        }
+
         function computeMachineQueue(machine, stockMap = null) {
             const sMap = stockMap || buildStockMapByDescription();
             const cfg = state.config[machine];
@@ -971,6 +1088,28 @@
                 const simBatch = simulateWorkDuration(timeCursor, totalRunWorkMin, machine);
                 const startInfo = formatClockMins(simBatch.actualStartAbsMins, machine);
                 const finishInfo = formatClockMins(simBatch.finishAbsMins, machine);
+
+                // คำนวณเวลาที่คาดว่าจะผลิตครบทั้งออเดอร์ (ตามคิวต่อเนื่อง)
+                let orderWorkMins = 0;
+                let leftToFinishOrder = remainingQty;
+                let batchIdxInOrder = 0;
+                let lastMatInOrder = prevMaterial;
+                while (leftToFinishOrder > 0) {
+                    const bQty = Math.min(BATCH_QTY, leftToFinishOrder);
+                    const bNeedCO = (idx === 0 && batchIdxInOrder === 0 && cfg.firstRunning)
+                        ? false
+                        : !(lastMatInOrder && lastMatInOrder === item.material);
+                    orderWorkMins += (bNeedCO ? CO_MINUTES : 0) + Math.round((bQty * cycleSec) / 60);
+                    leftToFinishOrder -= bQty;
+                    lastMatInOrder = item.material;
+                    batchIdxInOrder++;
+                }
+                const simOrderDone = simulateWorkDuration(
+                    idx === 0 ? startBaseMins : simBatch.actualStartAbsMins,
+                    orderWorkMins,
+                    machine
+                );
+                const orderDueInfo = computeOrderCompletionInfo(simOrderDone.finishAbsMins, item.dueDay, machine);
 
                 const carcassStock = getCarcassStockForQueue(item, sMap);
                 const curingMin = Math.max(0.1, Number(item.curingMin) || 1);
@@ -1005,6 +1144,7 @@
                     resumedNextShift: simBatch.resumedNextShift,
                     finishAbsMins: simBatch.finishAbsMins,
                     finishInfo,
+                    orderDueInfo,
                     carcassStock,
                     curingMin,
                     carcassRunwayMin,
@@ -1023,6 +1163,7 @@
         function renderAll() {
             populateMaterialDatalist();
 
+            document.getElementById('week-ref-day').value = String(state.config.weekRefDay || getTodayWeekDayNum());
             document.getElementById('start-berstorff').value = state.config.berstorff.startTime;
             document.getElementById('running-berstorff').checked = Boolean(state.config.berstorff.firstRunning);
             document.getElementById('start-hv90').value = state.config.hv90.startTime;
@@ -1083,6 +1224,15 @@
                         </div>`;
                 }
 
+                let dueBadgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
+                if (r.orderDueInfo.scheduleStatus === 'late') {
+                    dueBadgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+                } else if (r.orderDueInfo.scheduleStatus === 'tight') {
+                    dueBadgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
+                } else if (r.orderDueInfo.scheduleStatus === 'on_time') {
+                    dueBadgeClass = 'bg-sky-50 text-sky-800 border-sky-200';
+                }
+
                 const extraTags = [
                     r.breakOverlapMins > 0 ? `<span class="text-[10px] bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full font-semibold">+พัก ${r.breakOverlapMins}น.</span>` : '',
                     r.resumedNextShift ? `<span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-semibold">ต่อ 08:00 วันถัดไป</span>` : ''
@@ -1119,8 +1269,15 @@
                         <div class="w-full bg-slate-200/90 h-1.5 rounded-full mt-1.5 overflow-hidden">
                             <div class="bg-emerald-500 h-full rounded-full" style="width: ${pct}%"></div>
                         </div>
-                        <div class="mt-1.5 flex items-center gap-2 text-[11px]">
-                            <button type="button" onclick="openEditQueueModal('${r.id}')" class="text-slate-500 hover:text-blue-600 underline">แก้ไขยอด</button>
+                        <div class="mt-2 flex items-center gap-1.5 flex-wrap text-[11px]">
+                            <label class="text-slate-500 font-medium">กำหนด:</label>
+                            <select aria-label="กำหนดวันครบในสัปดาห์" onchange="inlineUpdateQueueDueDay('${r.id}', this.value)"
+                                class="border border-slate-300 bg-white rounded-lg px-1.5 py-0.5 text-[11px] font-bold text-slate-800">
+                                ${Object.entries(WEEK_DAYS).map(([k, lbl]) =>
+                                    `<option value="${k}" ${Number(r.dueDay) === Number(k) ? 'selected' : ''}>${lbl}</option>`
+                                ).join('')}
+                            </select>
+                            <button type="button" onclick="openEditQueueModal('${r.id}')" class="text-slate-500 hover:text-blue-600 underline">แก้ไข</button>
                             <span class="text-slate-300">|</span>
                             <button type="button" onclick="swapQueueMachine('${r.id}')" class="text-slate-500 hover:text-indigo-600 underline">ย้ายเครื่อง</button>
                         </div>
@@ -1149,7 +1306,10 @@
                         <div class="inline-flex items-center gap-1.5 bg-slate-900 text-white px-2.5 py-1 rounded-xl text-xs font-bold tabular-nums shadow-2xs">
                             <span>เริ่ม ${r.startInfo.shortClock}</span>
                             <span class="text-sky-300">➔</span>
-                            <span class="text-emerald-300">เสร็จ ${r.finishInfo.shortClock} น.</span>
+                            <span class="text-emerald-300">รอบนี้เสร็จ ${r.finishInfo.shortClock}</span>
+                        </div>
+                        <div class="mt-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-lg border inline-block ${dueBadgeClass}">
+                            📌 ${escapeHtml(r.orderDueInfo.scheduleLabel)}
                         </div>
                         <div class="text-[11px] text-slate-600 mt-1.5 tabular-nums flex items-center gap-1.5 flex-wrap">
                             <span><strong>${r.batchQtyNow} ชิ้น</strong> (${r.needCO ? 'CO 30+' : 'ต่อ+'}${r.runMin}น.)</span>
@@ -1277,18 +1437,38 @@
                 return;
             }
             box.classList.remove('hidden');
-            grid.innerHTML = done.map(it => `
+            grid.innerHTML = done.map(it => {
+                const dueText = it.dueDay ? ` • กำหนด${WEEK_DAYS[it.dueDay]}` : '';
+                return `
                 <div class="border border-emerald-200 bg-emerald-50/50 rounded-2xl p-3.5 flex items-center justify-between gap-2 text-xs">
                     <div>
                         <div class="font-bold text-slate-900"><span class="font-mono text-blue-800">${escapeHtml(it.material)}</span> • ${escapeHtml(it.description)}</div>
-                        <div class="text-slate-500 mt-0.5">${it.machine.toUpperCase()} • ครบ ${it.producedQty.toLocaleString()}/${it.orderQty.toLocaleString()} ชิ้น</div>
+                        <div class="text-emerald-800 font-semibold mt-0.5">✅ ครบออเดอร์แล้ว • ${it.machine.toUpperCase()} (${it.producedQty.toLocaleString()}/${it.orderQty.toLocaleString()} ชิ้น${dueText})</div>
                     </div>
-                    <div class="flex items-center gap-1">
+                    <div class="flex items-center gap-1 shrink-0">
                         <button type="button" onclick="openEditQueueModal('${it.id}')" class="bg-white border border-slate-300 hover:bg-slate-50 px-2.5 py-1 rounded-xl font-medium">สั่งเพิ่ม</button>
                         <button type="button" onclick="deleteQueueItem('${it.id}')" class="text-rose-500 hover:text-rose-700 p-1.5">🗑️</button>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
+        }
+
+        function showOrderCompleteAlert(item) {
+            const banner = document.getElementById('order-complete-alert');
+            const title = document.getElementById('order-complete-title');
+            const detail = document.getElementById('order-complete-detail');
+            const dueText = item.dueDay ? ` (กำหนดในสัปดาห์: ${WEEK_DAYS[item.dueDay]})` : '';
+            title.textContent = `🎉 ครบออเดอร์แล้ว! ${item.material} • ${item.description}`;
+            detail.textContent = `เครื่อง ${item.machine.toUpperCase()} ผลิตครบยอด ${item.producedQty.toLocaleString()}/${item.orderQty.toLocaleString()} ชิ้นเรียบร้อยแล้ว${dueText}`;
+            banner.classList.remove('hidden');
+            banner.classList.add('flex');
+        }
+
+        function dismissCompleteBanner() {
+            const banner = document.getElementById('order-complete-alert');
+            banner.classList.add('hidden');
+            banner.classList.remove('flex');
         }
 
         // =====================================================================
@@ -1584,6 +1764,7 @@
             document.getElementById('q-material').value = prefillMaterial;
             document.getElementById('q-custom-desc').value = '';
             document.getElementById('q-machine').value = defaultMachine;
+            document.getElementById('q-due-day').value = '0';
             document.getElementById('q-order').value = 900;
             document.getElementById('q-produced').value = 0;
             document.getElementById('q-curing').value = 8;
@@ -1605,6 +1786,7 @@
             document.getElementById('q-material').value = item.material;
             document.getElementById('q-custom-desc').value = item.description;
             document.getElementById('q-machine').value = item.machine;
+            document.getElementById('q-due-day').value = String(item.dueDay || 0);
             document.getElementById('q-order').value = item.orderQty;
             document.getElementById('q-produced').value = item.producedQty;
             document.getElementById('q-curing').value = item.curingMin;
@@ -1634,6 +1816,7 @@
             const description = foundMaster ? foundMaster.description : (customDesc || `รายการ ${material}`);
 
             const machine = document.getElementById('q-machine').value;
+            const dueDay = Number(document.getElementById('q-due-day').value) || 0;
             const orderQty = Math.max(1, parseInt(document.getElementById('q-order').value, 10) || 300);
             const producedQty = Math.max(0, parseInt(document.getElementById('q-produced').value, 10) || 0);
             const curingMin = Math.max(0.1, parseFloat(document.getElementById('q-curing').value) || 8);
@@ -1665,6 +1848,7 @@
                     target.material = material;
                     target.description = description;
                     target.machine = machine;
+                    target.dueDay = dueDay;
                     target.orderQty = orderQty;
                     target.producedQty = producedQty;
                     target.curingMin = curingMin;
@@ -1676,6 +1860,7 @@
                     material,
                     description,
                     machine,
+                    dueDay,
                     orderQty,
                     producedQty,
                     curingMin
@@ -1696,6 +1881,16 @@
             item[field] = val;
             persistState();
             renderAll();
+        }
+
+        function inlineUpdateQueueDueDay(id, rawDay) {
+            const item = state.queueItems.find(i => i.id === id);
+            if (!item) return;
+            const dayNum = Number(rawDay) || 0;
+            item.dueDay = dayNum;
+            persistState();
+            renderAll();
+            showToast(`อัปเดตกำหนดครบออเดอร์เป็น "${WEEK_DAYS[dayNum]}" แล้ว`);
         }
 
         function deleteQueueItem(id) {
@@ -1830,7 +2025,7 @@
         }
 
         // =====================================================================
-        // 8. บันทึกผลิตรายวัน & คัดลอกข้อความส่งกลุ่ม LINE (ไม่มีเรื่องเวลาในข้อความ)
+        // 8. บันทึกผลิตรายวัน & แจ้งเตือนครบออเดอร์ & คัดลอก LINE (ไม่มีเวลา)
         // =====================================================================
 
         function openLogModal(id, suggestedQty) {
@@ -1839,6 +2034,7 @@
             const stockMap = buildStockMapByDescription();
             const carcassStock = getCarcassStockForQueue(item, stockMap);
             const rem = Math.max(0, item.orderQty - item.producedQty);
+            currentLogMaxRemaining = rem;
 
             document.getElementById('log-q-id').value = id;
             document.getElementById('log-item-title').textContent = `${item.material} • ${item.description} (${item.machine.toUpperCase()})`;
@@ -1849,6 +2045,10 @@
             const modal = document.getElementById('log-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+        }
+
+        function fillRemainingLogQty() {
+            document.getElementById('log-qty').value = Math.max(1, currentLogMaxRemaining);
         }
 
         function closeLogModal() {
@@ -1867,7 +2067,10 @@
             const item = state.queueItems.find(i => i.id === id);
             if (!item) return;
 
+            const wasIncomplete = (item.orderQty - item.producedQty) > 0;
             item.producedQty += qty;
+            const isNowComplete = (item.orderQty - item.producedQty) <= 0;
+
             if (addSheet) {
                 const existingRow = state.stockRows.find(
                     r => normalizeSizeKey(r.description) === normalizeSizeKey(item.description)
@@ -1887,6 +2090,7 @@
             }
 
             const now = new Date();
+            const completeTag = isNowComplete ? ' [ครบออเดอร์แล้ว]' : '';
             state.logs.unshift({
                 id: 'log_' + Date.now(),
                 dateStr: now.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' }),
@@ -1895,13 +2099,19 @@
                 material: item.material,
                 description: item.description,
                 qty,
-                note: note || (addSheet ? 'ผลิตเสร็จ + บวกเพิ่มแผ่น' : 'บันทึกยอดผลิตเสร็จ')
+                note: (note || (addSheet ? 'ผลิตเสร็จ + บวกเพิ่มแผ่น' : 'บันทึกยอดผลิตเสร็จ')) + completeTag
             });
 
             persistState();
             closeLogModal();
             renderAll();
-            showToast(`✅ บันทึกยอดผลิต ${item.description} +${qty} ชิ้นแล้ว`);
+
+            if (isNowComplete) {
+                showOrderCompleteAlert(item);
+                showToast(`🎉 ครบออเดอร์แล้ว! ${item.description} (${item.producedQty.toLocaleString()}/${item.orderQty.toLocaleString()} ชิ้น)`, '🎉');
+            } else if (wasIncomplete) {
+                showToast(`✅ บันทึกยอดผลิต ${item.description} +${qty} ชิ้นแล้ว`);
+            }
         }
 
         function renderLogs() {
@@ -2012,7 +2222,7 @@
                             watchItems.push(`- [${r.material}] ${r.description} (${headerTitle}) • ยางแผ่นรวม ${totalSheet} ชิ้น • สต็อกยางโครง ${r.carcassStock} ชิ้น ${badgeText}`);
                         }
 
-                        out.push(`${r.queueIndex}. [${r.material}] ${r.description}`);
+                        out.push(`${r.queueIndex}. [${r.material}] ${r.description} (กำหนด: ${r.orderDueInfo.dueName})`);
                         out.push(`   • ยอดผลิต: ค้าง ${r.remainingQty.toLocaleString()}/${r.orderQty.toLocaleString()} ชิ้น (${r.remainingBatches} รอบ | รอบนี้ ${r.batchQtyNow} ชิ้น)`);
                         out.push(`   • สต็อก: ยางแผ่นรวม ${totalSheet} ชิ้น | สต็อกยางโครง ${r.carcassStock} ชิ้น`);
                         out.push(`   • สถานะ: ${badgeText}`);
@@ -2023,6 +2233,15 @@
 
             if (showB) appendBlock('berstorff', 'BERSTORFF');
             if (showH) appendBlock('hv90', 'HV-90');
+
+            const completedItems = state.queueItems.filter(it => (it.orderQty - it.producedQty) <= 0);
+            if (completedItems.length > 0) {
+                out.push(`🎉 ครบออเดอร์แล้ว:`);
+                completedItems.forEach(it => {
+                    out.push(`- [${it.material}] ${it.description} (${it.machine.toUpperCase()}) ครบ ${it.producedQty.toLocaleString()}/${it.orderQty.toLocaleString()} ชิ้น`);
+                });
+                out.push(`────────────────────────`);
+            }
 
             if (watchItems.length > 0) {
                 out.push(`⚠️ รายการที่ต้องเฝ้าระวัง/เร่งส่งยางโครง:`);
@@ -2048,6 +2267,13 @@
         // =====================================================================
         // 9. การตั้งค่าเครื่อง / สลับ 3 หน้า / สำรองนำเข้า JSON / Toast
         // =====================================================================
+
+        function updateWeekRefDay(val) {
+            const d = Number(val);
+            state.config.weekRefDay = (d >= 1 && d <= 7) ? d : getTodayWeekDayNum();
+            persistState();
+            renderAll();
+        }
 
         function updateConfig(machine) {
             state.config[machine].startTime = document.getElementById(`start-${machine}`).value || '08:00';
@@ -2126,6 +2352,9 @@
                     if (parsed && Array.isArray(parsed.queueItems)) {
                         state = {
                             config: {
+                                weekRefDay: Number(parsed.config?.weekRefDay) >= 1 && Number(parsed.config?.weekRefDay) <= 7
+                                    ? Number(parsed.config.weekRefDay)
+                                    : getTodayWeekDayNum(),
                                 berstorff: {
                                     startTime: parsed.config?.berstorff?.startTime || '08:00',
                                     firstRunning: parsed.config?.berstorff?.firstRunning ?? true
@@ -2139,7 +2368,7 @@
                             stockRows: Array.isArray(parsed.stockRows)
                                 ? parsed.stockRows.map(normalizeStockRow)
                                 : JSON.parse(JSON.stringify(SAMPLE_STATE.stockRows)),
-                            queueItems: parsed.queueItems,
+                            queueItems: parsed.queueItems.map(normalizeQueueItem),
                             logs: Array.isArray(parsed.logs) ? parsed.logs : []
                         };
                         persistState();
@@ -2185,7 +2414,7 @@
             toastTimeout = setTimeout(() => {
                 el.classList.add('translate-y-2', 'opacity-0');
                 setTimeout(() => el.classList.add('hidden'), 300);
-            }, 3000);
+            }, 3500);
         }
 
         function escapeHtml(s) {
