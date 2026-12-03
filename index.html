@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>จัดคิวการผลิต EXTRUSION & สต็อกยางแผ่น-ยางโครง (BERSTORFF & HV-90)</title>
+
+    <!-- ไอคอนแท็บเบราว์เซอร์ (Favicon) & ไอคอนหน้าจอโฮม (iOS / iPadOS / PWA) -->
+    <link rel="icon" type="image/png" href="./icon.png">
+    <link rel="apple-touch-icon" href="./icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Extrusion">
+    <meta name="theme-color" content="#0f172a">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -73,11 +83,7 @@
     <header class="bg-slate-900 text-white shadow-xl sticky top-0 z-30 border-b border-slate-800">
         <div class="max-w-[1780px] mx-auto px-3 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="bg-gradient-to-br from-blue-500 to-indigo-600 p-2.5 rounded-2xl shadow-lg shadow-blue-950/50 shrink-0 ring-1 ring-white/15">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"></path>
-                    </svg>
-                </div>
+                <img src="./icon.png" alt="Extrusion App Icon" class="w-11 h-11 rounded-2xl shadow-lg shadow-blue-950/50 shrink-0 ring-1 ring-white/20 object-cover">
                 <div>
                     <h1 class="text-base sm:text-xl font-extrabold tracking-tight flex flex-wrap items-center gap-2">
                         <span>จัดคิวการผลิต EXTRUSION & สต็อกยางแผ่น-ยางโครง</span>
@@ -335,7 +341,7 @@
                 </div>
             </div>
 
-            <!-- ตารางหลักที่ปรับโฉมใหม่: 1 ขนาด/Description = 1 แถว ไม่แยกแถวซ้ำ -->
+            <!-- ตารางหลัก: 1 ขนาด/Description = 1 แถว ไม่แยกแถวซ้ำ -->
             <div class="bg-white rounded-2xl shadow-lg border border-slate-200/90 overflow-hidden">
                 <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/80">
                     <div>
@@ -361,7 +367,6 @@
                 <div class="overflow-x-auto">
                     <table class="dash-table w-full text-left text-xs sm:text-sm">
                         <thead>
-                            <!-- แถวหัวกลุ่มหลัก: โทน Slate สุภาพ กลมกลืน ไม่ตัดสีหนักเกินไป -->
                             <tr class="bg-slate-800 text-slate-100 text-[11px] uppercase tracking-wider">
                                 <th rowspan="2" class="py-3 px-4 border-b border-r border-slate-700/80 min-w-[118px] font-bold">เลข MATERIAL</th>
                                 <th rowspan="2" class="py-3 px-4 border-b border-r border-slate-700/80 min-w-[190px] font-bold">DESCRIPTION / ขนาด</th>
@@ -374,7 +379,6 @@
                                 <th rowspan="2" class="py-3 px-4 text-right bg-slate-800 text-slate-100 border-b border-r border-slate-700/80 min-w-[130px] font-bold">รวมทั้งหมด<br><span class="text-[10px] font-normal text-slate-300">(แผ่น + โครง)</span></th>
                                 <th rowspan="2" class="py-3 px-3.5 text-center bg-slate-800 text-slate-100 border-b border-slate-700/80 min-w-[145px] font-bold">จัดการ</th>
                             </tr>
-                            <!-- แถวคอลัมน์ย่อยของยางแผ่น: โทนซอฟต์สบายตา -->
                             <tr class="text-[11px] sticky top-0 z-10 shadow-2xs">
                                 <th class="py-2.5 px-2.5 text-center bg-slate-100 text-slate-800 font-bold border-b border-r border-slate-200 w-28">ยางแผ่นคงเหลือ<br><span class="text-[10px] font-semibold text-slate-500">(ชิ้น)</span></th>
                                 <th class="py-2.5 px-2.5 text-center bg-slate-100 text-slate-800 font-bold border-b border-r border-slate-200 w-28">บวกเพิ่มแผ่น<br><span class="text-[10px] font-semibold text-slate-500">(ชิ้น)</span></th>
